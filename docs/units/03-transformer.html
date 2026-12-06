@@ -1,30 +1,50 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Unit 3 · Attention, Part by Part — Computational Classnotes</title><style>@page { size: A4; margin: 20mm 18mm 22mm 18mm;
-  @bottom-center { content: "© 2026 Computational Classnotes · CC BY-NC-SA 4.0"; } }
-body { font-family: "DejaVu Sans", sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d2430; }
-h1 { font-size: 20pt; margin: 0 0 4pt; color: #11161f; }
-h2 { font-size: 13.5pt; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 2px solid rgb(250,143,43); break-after: avoid; }
-p, li { orphans: 3; widows: 3; }
-code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; }
-table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 8pt 0; break-inside: auto; }
-th, td { border: 1px solid #c9d0db; padding: 3pt 5pt; vertical-align: top; text-align: left; }
-th { background: #eef1f6; }
-tr { break-inside: avoid; }
-img { max-width: 100%; max-height: 105mm; display: block; margin: 4pt auto; }
-figure { margin: 6pt 0; }
-figcaption { display: none; }
-math { font-family: "Latin Modern Math", "STIX Two Math", serif; }
-math[display="block"] { display: block; margin: 8pt 0; font-size: 11pt; }
-a { color: #1f5fbf; text-decoration: none; }
-hr { border: 0; border-top: 1px solid #c9d0db; margin: 16pt 0 8pt; }
-table { break-inside: avoid; }
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 3 · Attention, Part by Part · Computational Classnotes</title>
+<link rel="stylesheet" href="../../brand/ccn-tokens.css">
+<style>
+*{box-sizing:border-box} body{margin:0;background:var(--ccn-page);color:var(--ccn-ink);font:16px/1.55 var(--ccn-f-body)}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;max-width:920px;margin:0 auto;padding:16px 20px;border-bottom:1px solid var(--ccn-line)}
+.wm{font:700 20px/1.1 var(--ccn-f-display);letter-spacing:-.01em;white-space:nowrap;color:inherit;text-decoration:none} .wm b{color:var(--ccn-orange-ink)}
+.top a.l{color:var(--ccn-soft);font-size:14px} .top a.l:first-of-type{margin-left:auto} .top a.l.on{color:var(--ccn-orange-ink)}
+main{max-width:920px;margin:0 auto;padding:22px 20px 40px}
+h1{font:700 clamp(24px,2.4vw,28px)/1.15 var(--ccn-f-display);margin:0 0 6px} .lede{color:var(--ccn-soft);font-size:15px;margin:0 0 16px;max-width:72ch}
+footer{max-width:920px;margin:0 auto;padding:16px 20px 40px;color:var(--ccn-soft);font-size:13.5px;border-top:1px solid var(--ccn-line)} footer a{color:inherit}
 
-body{max-width:860px;margin:0 auto;padding:28px 22px 60px;background:#fff}
-img{max-width:100%;height:auto}
-nav.wtop{font-size:10pt;margin-bottom:14px;display:flex;gap:14px;flex-wrap:wrap}
-nav.wtop a{color:rgb(212,86,28)}
-@media print{nav.wtop{display:none} footer{display:none}}
-</style></head><body><nav class="wtop"><a href="index.html">All units</a><a href="03-transformer.pdf">PDF</a><a href="https://github.com/lossofgenerality/monoid-algebra-nets/blob/main/docs/units/03-transformer.md">Markdown</a><a href="../../unit3_transformer.nb" download>Notebook</a><a href="https://lossofgenerality.github.io/ccn-nets/editor/net-diagram-editor.html?example=transformer">Diagram</a><a href="../glossary.html">Glossary</a><a href="../net-diagrams.html">Net diagrams</a><a href="../../search.html">Search</a><a href="https://github.com/lossofgenerality/monoid-algebra-nets">Repository</a></nav><h1 id="unit-3-attention-part-by-part">Unit 3 · Attention, Part by
+.top,footer{max-width:1240px}
+.doc{max-width:1240px;margin:0 auto;padding:22px 20px 40px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:4px 0 24px;font-size:13.5px;line-height:1.45}
+.side h4{font:600 12px var(--ccn-f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ccn-soft);margin:14px 0 6px}
+.side ol,.side ul{list-style:none;margin:0;padding:0}
+.side li{margin:0} .side a{display:block;padding:3px 8px;border-left:2px solid transparent;color:var(--ccn-ink);text-decoration:none}
+.side a:hover{border-left-color:var(--ccn-line)} .side a.on{border-left-color:var(--ccn-orange);color:var(--ccn-orange-ink);font-weight:600}
+.side .units a small{display:block;color:var(--ccn-soft);font-size:12px}
+article{min-width:0;max-width:820px}
+.strip{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 16px;font-size:13.5px}
+.strip .k{color:var(--ccn-soft);margin-right:4px;align-self:center}
+.strip a{color:var(--ccn-orange-ink);text-decoration:none;border:1px solid var(--ccn-line);background:var(--ccn-panel);border-radius:999px;padding:2px 11px}
+.strip a.on{background:var(--ccn-orange-tint);border-color:var(--ccn-orange)}
+article h1{font:700 clamp(26px,3vw,34px)/1.15 var(--ccn-f-display);margin:0 0 6px}
+article h2{font:700 22px/1.25 var(--ccn-f-display);margin:34px 0 10px;padding-top:6px;border-top:1px solid var(--ccn-line);scroll-margin-top:12px}
+article h3{font:600 17px/1.3 var(--ccn-f-body);margin:22px 0 8px;scroll-margin-top:12px}
+article p,article li{max-width:76ch} article a{color:var(--ccn-orange-ink)}
+article code{font:14px var(--ccn-f-mono);font-variant-ligatures:none;background:var(--ccn-code);border:1px solid var(--ccn-line);border-radius:5px;padding:0 4px}
+article table{border-collapse:collapse;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto;max-width:100%}
+article th,article td{border:1px solid var(--ccn-line);padding:5px 9px;text-align:left;vertical-align:top}
+article th{background:var(--ccn-panel)}
+article img{max-width:100%;height:auto;display:block;margin:12px auto;background:#fff;border:1px solid var(--ccn-line);border-radius:8px;padding:6px}
+article figure{margin:14px 0} article figcaption{display:none}
+article math[display=block]{display:block;overflow-x:auto;margin:10px 0;font-size:1.08em}
+article hr{border:0;border-top:1px solid var(--ccn-line);margin:28px 0 12px}
+article blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--ccn-orange);background:var(--ccn-orange-tint)}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:14px;border-top:1px solid var(--ccn-line);font-size:14px}
+.pn a{color:var(--ccn-orange-ink);text-decoration:none} .pn small{display:block;color:var(--ccn-soft)}
+.pn .nx{text-align:right;margin-left:auto}
+@media (max-width:900px){.doc{grid-template-columns:1fr;gap:8px}.side{order:2;position:static;max-height:none;border-top:1px solid var(--ccn-line);padding-top:10px}}
+@media print{.top,.side,.strip,.pn,footer{display:none}.doc{display:block}}
+</style></head><body>
+<div class="top"><a class="wm" href="../../docs/units/index.html">Tensor<b>Nets</b></a><a class="l on" href="../../docs/units/index.html">Units</a><a class="l" href="../../docs/units/code.html">Code</a><a class="l" href="../../search.html">Search</a><a class="l" href="../../docs/glossary.html">Glossary</a><a class="l" href="../../docs/net-diagrams.html">Net diagrams</a><a class="l" href="../../docs/design.html">Design</a></div>
+<div class="doc"><aside class="side"><h4>On this page</h4><ul><li><a href="#scope-and-conventions">Scope and conventions</a></li><li><a href="#at-a-glance">At a glance</a></li><li><a href="#attention-instead-of-recurrence">2. Attention instead of recurrence</a></li><li><a href="#scaled-dot-product-attention">3. Scaled dot-product attention</a></li><li><a href="#why-divide-by-dₖ">4. Why divide by √dₖ</a></li><li><a href="#masks">5. Masks</a></li><li><a href="#multi-head-attention">6. Multi-head attention</a></li><li><a href="#positional-encoding">7. Positional encoding</a></li><li><a href="#feed-forward-residual-and-layernorm">8. Feed-forward, residual and LayerNorm</a></li><li><a href="#one-encoder-layer-and-one-decoder-layer">9. One encoder layer and one decoder layer</a></li><li><a href="#shared-embeddings-multiplied-by-dmodel">10. Shared embeddings, multiplied by √dmodel</a></li><li><a href="#label-smoothing">11. Label smoothing</a></li><li><a href="#the-warm-up-learning-rate-schedule">12. The warm-up learning-rate schedule</a></li><li><a href="#beam-search-with-a-length-penalty">13. Beam search with a length penalty</a></li><li><a href="#how-big-is-the-base-model">14. How big is the base model?</a></li><li><a href="#exercises">15. Exercises</a></li><li><a href="#summary">16. Summary</a></li><li><a href="#verified-results">Verified results</a></li><li><a href="#references">References</a></li></ul><h4>Units</h4><ol class="units"><li><a href="01-seq2seq.html">Unit 1<small>Reading a sequence, writing a sequence</small></a></li><li><a href="02-symbolic-data.html">Unit 2<small>Mathematics as data</small></a></li><li><a class="on" href="03-transformer.html">Unit 3<small>Attention, part by part</small></a></li><li><a href="04-build-your-own.html">Unit 4<small>Building our own net</small></a></li></ol></aside><article><nav class="strip"><span class="k">Unit 3 of 4</span><a class="on" href="03-transformer.html">Write-up</a><a href="03-transformer-code.html">Code: Wolfram + Python</a><a href="03-transformer.pdf">PDF</a><a href="../../unit3_transformer.nb" download>Notebook</a><a href="../../python/units/unit3_transformer.py" download>Python script</a><a href="https://lossofgenerality.github.io/ccn-nets/editor/net-diagram-editor.html?example=transformer">Net diagram</a></nav><h1 id="unit-3-attention-part-by-part">Unit 3 · Attention, Part by
 Part</h1>
 <p>24 November 2026 · Computational Classnotes · TensorNets units of
 learning, 3 of 4</p>
@@ -503,4 +523,13 @@ href="https://reference.wolfram.com/language/ref/AttentionLayer.html">reference.
 </ol>
 <hr />
 <p>© Computational Classnotes · CC BY-NC-SA 4.0</p>
-<footer style="margin-top:30px;font-size:9pt;color:#666">© 2026 Computational Classnotes · CC BY-NC-SA 4.0</footer></body></html>
+<nav class="pn"><a href="02-symbolic-data.html"><small>← Unit 2</small>Mathematics as data</a><a class="nx" href="04-build-your-own.html"><small>Unit 4 →</small>Building our own net</a></nav></article></div>
+<footer>Part of <a href="https://github.com/lossofgenerality/monoid-algebra-nets">lossofgenerality/monoid-algebra-nets</a>. Source: <a href="https://github.com/lossofgenerality/monoid-algebra-nets/blob/main/docs/units/03-transformer.md">Markdown</a>.<br>© Computational Classnotes · CC BY-NC-SA 4.0</footer>
+<script>
+(function(){var links=[].slice.call(document.querySelectorAll('.side a[href^="#"]'));
+var map=links.map(function(a){return [a,document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))]}).filter(function(p){return p[1]});
+function f(){var y=window.scrollY+80,cur=null;map.forEach(function(p){if(p[1].getBoundingClientRect().top+window.scrollY<=y)cur=p[0]});
+links.forEach(function(a){a.classList.toggle('on',a===cur)})}
+window.addEventListener('scroll',f,{passive:true});f()})();
+</script>
+</body></html>

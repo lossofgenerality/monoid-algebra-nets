@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 4 · Building our own net — code · Computational Classnotes</title>
+<link rel="stylesheet" href="../../brand/ccn-tokens.css">
+<style>
+*{box-sizing:border-box} body{margin:0;background:var(--ccn-page);color:var(--ccn-ink);font:16px/1.55 var(--ccn-f-body)}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;max-width:920px;margin:0 auto;padding:16px 20px;border-bottom:1px solid var(--ccn-line)}
+.wm{font:700 20px/1.1 var(--ccn-f-display);letter-spacing:-.01em;white-space:nowrap;color:inherit;text-decoration:none} .wm b{color:var(--ccn-orange-ink)}
+.top a.l{color:var(--ccn-soft);font-size:14px} .top a.l:first-of-type{margin-left:auto} .top a.l.on{color:var(--ccn-orange-ink)}
+main{max-width:920px;margin:0 auto;padding:22px 20px 40px}
+h1{font:700 clamp(24px,2.4vw,28px)/1.15 var(--ccn-f-display);margin:0 0 6px} .lede{color:var(--ccn-soft);font-size:15px;margin:0 0 16px;max-width:72ch}
+footer{max-width:920px;margin:0 auto;padding:16px 20px 40px;color:var(--ccn-soft);font-size:13.5px;border-top:1px solid var(--ccn-line)} footer a{color:inherit}
+
+.top,footer{max-width:1240px}
+.doc{max-width:1240px;margin:0 auto;padding:22px 20px 40px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:4px 0 24px;font-size:13.5px;line-height:1.45}
+.side h4{font:600 12px var(--ccn-f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ccn-soft);margin:14px 0 6px}
+.side ol,.side ul{list-style:none;margin:0;padding:0}
+.side li{margin:0} .side a{display:block;padding:3px 8px;border-left:2px solid transparent;color:var(--ccn-ink);text-decoration:none}
+.side a:hover{border-left-color:var(--ccn-line)} .side a.on{border-left-color:var(--ccn-orange);color:var(--ccn-orange-ink);font-weight:600}
+.side .units a small{display:block;color:var(--ccn-soft);font-size:12px}
+article{min-width:0;max-width:820px}
+.strip{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 16px;font-size:13.5px}
+.strip .k{color:var(--ccn-soft);margin-right:4px;align-self:center}
+.strip a{color:var(--ccn-orange-ink);text-decoration:none;border:1px solid var(--ccn-line);background:var(--ccn-panel);border-radius:999px;padding:2px 11px}
+.strip a.on{background:var(--ccn-orange-tint);border-color:var(--ccn-orange)}
+article h1{font:700 clamp(26px,3vw,34px)/1.15 var(--ccn-f-display);margin:0 0 6px}
+article h2{font:700 22px/1.25 var(--ccn-f-display);margin:34px 0 10px;padding-top:6px;border-top:1px solid var(--ccn-line);scroll-margin-top:12px}
+article h3{font:600 17px/1.3 var(--ccn-f-body);margin:22px 0 8px;scroll-margin-top:12px}
+article p,article li{max-width:76ch} article a{color:var(--ccn-orange-ink)}
+article code{font:14px var(--ccn-f-mono);font-variant-ligatures:none;background:var(--ccn-code);border:1px solid var(--ccn-line);border-radius:5px;padding:0 4px}
+article table{border-collapse:collapse;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto;max-width:100%}
+article th,article td{border:1px solid var(--ccn-line);padding:5px 9px;text-align:left;vertical-align:top}
+article th{background:var(--ccn-panel)}
+article img{max-width:100%;height:auto;display:block;margin:12px auto;background:#fff;border:1px solid var(--ccn-line);border-radius:8px;padding:6px}
+article figure{margin:14px 0} article figcaption{display:none}
+article math[display=block]{display:block;overflow-x:auto;margin:10px 0;font-size:1.08em}
+article hr{border:0;border-top:1px solid var(--ccn-line);margin:28px 0 12px}
+article blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--ccn-orange);background:var(--ccn-orange-tint)}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:14px;border-top:1px solid var(--ccn-line);font-size:14px}
+.pn a{color:var(--ccn-orange-ink);text-decoration:none} .pn small{display:block;color:var(--ccn-soft)}
+.pn .nx{text-align:right;margin-left:auto}
+@media (max-width:900px){.doc{grid-template-columns:1fr;gap:8px}.side{order:2;position:static;max-height:none;border-top:1px solid var(--ccn-line);padding-top:10px}}
+@media print{.top,.side,.strip,.pn,footer{display:none}.doc{display:block}}
+
+.view{display:flex;gap:6px;align-items:center;margin:0 0 14px;font-size:13.5px} .view span{color:var(--ccn-soft);margin-right:4px}
+.view button{font:inherit;cursor:pointer;border:1px solid var(--ccn-line);background:var(--ccn-panel);color:var(--ccn-ink);border-radius:999px;padding:2px 12px}
+.view button.on{background:var(--ccn-orange-tint);border-color:var(--ccn-orange);color:var(--ccn-orange-ink)}
+.lang{margin:12px 0 4px;display:flex;align-items:baseline;gap:10px;font:600 12px var(--ccn-f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ccn-soft)}
+.lang.wl::before,.lang.py::before{content:"";width:9px;height:9px;border-radius:2px;display:inline-block}
+.lang.wl::before{background:var(--ccn-orange)} .lang.py::before{background:var(--ccn-blue)}
+.lang small{font-weight:400;text-transform:none;letter-spacing:0}
+.cell{position:relative;margin:0 0 10px}
+.cell .sub{font-size:13px;color:var(--ccn-soft);margin:6px 0 3px}
+pre{margin:0;background:var(--ccn-code);border:1px solid var(--ccn-line);border-radius:8px;padding:10px 12px;overflow-x:auto;
+ font:13px/1.5 var(--ccn-f-mono);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;tab-size:4;white-space:pre}
+pre.wl{border-left:3px solid var(--ccn-orange)} pre.py{border-left:3px solid var(--ccn-blue)}
+pre .c{color:var(--ccn-soft);font-style:italic} pre .s{color:light-dark(#177373,#5fc4c4)}
+.copy{position:absolute;top:6px;right:6px;font:12px var(--ccn-f-body);cursor:pointer;border:1px solid var(--ccn-line);background:var(--ccn-panel);
+ color:var(--ccn-soft);border-radius:6px;padding:1px 8px;opacity:.75} .copy:hover{opacity:1}
+.sec-link{font-size:13.5px;margin:-4px 0 6px} .sec-link a{color:var(--ccn-orange-ink)}
+body.only-wl .py-part,body.only-py .wl-part{display:none}
+.note{background:var(--ccn-panel);border:1px solid var(--ccn-line);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+</style></head><body>
+<div class="top"><a class="wm" href="../../docs/units/index.html">Tensor<b>Nets</b></a><a class="l" href="../../docs/units/index.html">Units</a><a class="l on" href="../../docs/units/code.html">Code</a><a class="l" href="../../search.html">Search</a><a class="l" href="../../docs/glossary.html">Glossary</a><a class="l" href="../../docs/net-diagrams.html">Net diagrams</a><a class="l" href="../../docs/design.html">Design</a></div>
+<div class="doc"><aside class="side"><h4>On this page</h4><ul><li><a href="#sec-1">1. Toolkit</a></li><li><a href="#sec-2">2. The task: expand</a></li><li><a href="#sec-3">3. The data</a></li><li><a href="#sec-4">4. The oracle</a></li><li><a href="#sec-5">5. The net, assembled from Unit 3</a></li><li><a href="#sec-6">6. Training</a></li><li><a href="#sec-7">7. Decoding and checking</a></li><li><a href="#sec-8">8. Where the net goes wrong</a></li><li><a href="#sec-9">9. Saving the net</a></li><li><a href="#sec-10">10. Exercises</a></li></ul><h4>Units</h4><ol class="units"><li><a href="01-seq2seq-code.html">Unit 1<small>Reading a sequence, writing a sequence</small></a></li><li><a href="02-symbolic-data-code.html">Unit 2<small>Mathematics as data</small></a></li><li><a href="03-transformer-code.html">Unit 3<small>Attention, part by part</small></a></li><li><a class="on" href="04-build-your-own-code.html">Unit 4<small>Building our own net</small></a></li></ol></aside><article><nav class="strip"><span class="k">Unit 4 of 4</span><a href="04-build-your-own.html">Write-up</a><a class="on" href="04-build-your-own-code.html">Code: Wolfram + Python</a><a href="04-build-your-own.pdf">PDF</a><a href="../../unit4_build_your_own.nb" download>Notebook</a><a href="../../python/units/unit4_build_your_own.py" download>Python script</a><a href="https://lossofgenerality.github.io/ccn-nets/editor/net-diagram-editor.html?example=ownet">Net diagram</a></nav><h1>Unit 4 · Building our own net — the code</h1><p class="lede">Every Input cell of the notebook <code>unit4_build_your_own.nb</code>, and its standalone Python twin <code>python/units/unit4_build_your_own.py</code>, section by section. The section numbers are the write-up’s. Use <b>Show</b> to read one language at a time, and <b>Copy</b> to take a cell.</p><div class="note"><b>Python.</b> The Python twin of the notebook unit4_build_your_own.nb, section by section: a small transformer that expands ⨂/⨁ expressions, its data, its exact oracle, its training and its checked decoding. Needs PyTorch (the net and its training) and nothing else. Every line prints what Python computed and, after &quot;notebook:&quot;, what the Wolfram kernel returned. Data, starting weights and training differ from Wolfram&#x27;s, so the trained net&#x27;s scores are of the same kind, not the same. Run it with <code>python3 python/units/unit4_build_your_own.py</code>.</div><div class="view"><span>Show</span><button type="button" class="on" data-v="">Both</button><button type="button" data-v="only-wl">Wolfram</button><button type="button" data-v="only-py">Python</button></div><h2 id="sec-1">1. Toolkit</h2><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §1</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">atoms = {<span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>}; otimes = <span class="s">&quot;\:2a02&quot;</span>; oplus = <span class="s">&quot;\:2a01&quot;</span>;     <span class="c">(* the two operator tokens *)</span>
+vocab = {<span class="s">&quot;&lt;s&gt;&quot;</span>, <span class="s">&quot;&lt;/s&gt;&quot;</span>, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>, otimes, oplus, <span class="s">&quot;(&quot;</span>, <span class="s">&quot;)&quot;</span>};
+index = AssociationThread[vocab -&gt; Range[Length[vocab]]];
+tArity[t_String] := If[t === otimes || t === oplus, 2, 0];
+<span class="c">(* data: uniform binary trees (Unit 2, Algorithm 1), decorated with otimes/oplus and atoms *)</span>
+nBin[_, 0] = 1; nBin[0, n_ /; n &gt; 0] = 0;
+nBin[e_, n_] := nBin[e, n] = nBin[e - 1, n] + nBin[e + 1, n - 1];
+binaryTree[n0_Integer] := Module[{e = 1, n = n0, ks, k, out = {}},
+   While[n &gt; 0, ks = Range[0, e - 1]; k = RandomChoice[(nBin[e - # + 1, n - 1] &amp; /@ ks) -&gt; ks];
+    out = Join[out, ConstantArray[0, k], {2}]; e = e - k + 1; n--];
+   Join[out, ConstantArray[0, e]]];
+randomPrefix[n_Integer] := If[# == 2, RandomChoice[{otimes, oplus}], RandomChoice[atoms]] &amp; /@ binaryTree[n];
+parseT[tokens_List] := Module[{pos = 1, rec, r},
+   rec[] := Module[{t}, If[pos &gt; Length[tokens], Throw[$Failed, tTag]]; t = tokens[[pos++]];
+     Which[tArity[t] == 2, {t, rec[], rec[]}, MemberQ[atoms, t], t, True, Throw[$Failed, tTag]]];
+   r = Catch[rec[], tTag]; If[r === $Failed || pos &lt;= Length[tokens], $Failed, r]];
+<span class="c">(* infix with the fewest parentheses: otimes binds tighter than oplus, so only a oplus under a otimes needs them *)</span>
+infix[t_String] := {t};
+infix[{<span class="s">&quot;\:2a01&quot;</span>, l_, r_}] := Join[infix[l], {oplus}, infix[r]];
+infix[{<span class="s">&quot;\:2a02&quot;</span>, l_, r_}] := Join[paren[l], {otimes}, paren[r]];
+paren[x : {<span class="s">&quot;\:2a01&quot;</span>, _, _}] := Join[{<span class="s">&quot;(&quot;</span>}, infix[x], {<span class="s">&quot;)&quot;</span>}];
+paren[x_] := infix[x];
+<span class="c">(* the oracle: an expression is a list of words; oplus joins lists, otimes multiplies every word by every word *)</span>
+words[t_String] := {{t}};
+words[{<span class="s">&quot;\:2a01&quot;</span>, l_, r_}] := Join[words[l], words[r]];
+words[{<span class="s">&quot;\:2a02&quot;</span>, l_, r_}] := Flatten[Outer[Join, words[l], words[r], 1], 1];
+wordTokens[{w_}] := {w};
+wordTokens[w_List] := Join[{otimes, First[w]}, wordTokens[Rest[w]]];
+sumTokens[{w_}] := wordTokens[w];
+sumTokens[ws_List] := Join[{oplus}, wordTokens[First[ws]], sumTokens[Rest[ws]]];
+expand[tree_] := sumTokens[words[tree]];
+equivalentQ[tree_, tokens_List] := With[{t = parseT[tokens]}, t =!= $Failed &amp;&amp; Sort[words[t]] === Sort[words[tree]]];
+makePair[] := Module[{tree, src, tgt}, While[True, tree = parseT[randomPrefix[RandomInteger[{1, 5}]]]; src = infix[tree]; tgt = expand[tree];
+    If[Length[src] &lt;= 25 &amp;&amp; Length[tgt] &lt;= 40, Return[&lt;|<span class="s">&quot;Tree&quot;</span> -&gt; tree, <span class="s">&quot;Source&quot;</span> -&gt; src, <span class="s">&quot;Target&quot;</span> -&gt; tgt|&gt;]]]];
+encode[tokens_List] := index /@ tokens;
+<span class="c">(* the net: the parts of Unit 3 *)</span>
+mhaNet[d_Integer, h_Integer, causal_ : False] := NetGraph[&lt;|
+    <span class="s">&quot;q&quot;</span> -&gt; NetMapOperator[LinearLayer[d]], <span class="s">&quot;k&quot;</span> -&gt; NetMapOperator[LinearLayer[d]], <span class="s">&quot;v&quot;</span> -&gt; NetMapOperator[LinearLayer[d]],
+    <span class="s">&quot;rq&quot;</span> -&gt; NetMapOperator[ReshapeLayer[{h, d/h}]], <span class="s">&quot;rk&quot;</span> -&gt; NetMapOperator[ReshapeLayer[{h, d/h}]], <span class="s">&quot;rv&quot;</span> -&gt; NetMapOperator[ReshapeLayer[{h, d/h}]],
+    <span class="s">&quot;att&quot;</span> -&gt; If[TrueQ[causal], AttentionLayer[<span class="s">&quot;Dot&quot;</span>, <span class="s">&quot;MultiHead&quot;</span> -&gt; True, <span class="s">&quot;ScoreRescaling&quot;</span> -&gt; <span class="s">&quot;DimensionSqrt&quot;</span>, <span class="s">&quot;Mask&quot;</span> -&gt; <span class="s">&quot;Causal&quot;</span>],
+      AttentionLayer[<span class="s">&quot;Dot&quot;</span>, <span class="s">&quot;MultiHead&quot;</span> -&gt; True, <span class="s">&quot;ScoreRescaling&quot;</span> -&gt; <span class="s">&quot;DimensionSqrt&quot;</span>]],
+    <span class="s">&quot;cat&quot;</span> -&gt; NetMapOperator[FlattenLayer[]], <span class="s">&quot;o&quot;</span> -&gt; NetMapOperator[LinearLayer[d]]|&gt;,
+   {NetPort[<span class="s">&quot;Query&quot;</span>] -&gt; <span class="s">&quot;q&quot;</span> -&gt; <span class="s">&quot;rq&quot;</span> -&gt; NetPort[<span class="s">&quot;att&quot;</span>, <span class="s">&quot;Query&quot;</span>], NetPort[<span class="s">&quot;Memory&quot;</span>] -&gt; <span class="s">&quot;k&quot;</span> -&gt; <span class="s">&quot;rk&quot;</span> -&gt; NetPort[<span class="s">&quot;att&quot;</span>, <span class="s">&quot;Key&quot;</span>],
+    NetPort[<span class="s">&quot;Memory&quot;</span>] -&gt; <span class="s">&quot;v&quot;</span> -&gt; <span class="s">&quot;rv&quot;</span> -&gt; NetPort[<span class="s">&quot;att&quot;</span>, <span class="s">&quot;Value&quot;</span>], <span class="s">&quot;att&quot;</span> -&gt; <span class="s">&quot;cat&quot;</span> -&gt; <span class="s">&quot;o&quot;</span>},
+   <span class="s">&quot;Query&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, d}, <span class="s">&quot;Memory&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, d}];
+ffnNet[d_Integer, dff_Integer] := NetMapOperator[NetChain[{LinearLayer[dff], Ramp, LinearLayer[d]}], <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, d}];
+encoderLayerNet[d_Integer, h_Integer, dff_Integer] := NetGraph[&lt;|
+    <span class="s">&quot;att&quot;</span> -&gt; mhaNet[d, h], <span class="s">&quot;add1&quot;</span> -&gt; TotalLayer[], <span class="s">&quot;ln1&quot;</span> -&gt; NormalizationLayer[2, 2], <span class="s">&quot;ffn&quot;</span> -&gt; ffnNet[d, dff], <span class="s">&quot;add2&quot;</span> -&gt; TotalLayer[], <span class="s">&quot;ln2&quot;</span> -&gt; NormalizationLayer[2, 2]|&gt;,
+   {NetPort[<span class="s">&quot;Input&quot;</span>] -&gt; NetPort[<span class="s">&quot;att&quot;</span>, <span class="s">&quot;Query&quot;</span>], NetPort[<span class="s">&quot;Input&quot;</span>] -&gt; NetPort[<span class="s">&quot;att&quot;</span>, <span class="s">&quot;Memory&quot;</span>], {NetPort[<span class="s">&quot;Input&quot;</span>], <span class="s">&quot;att&quot;</span>} -&gt; <span class="s">&quot;add1&quot;</span> -&gt; <span class="s">&quot;ln1&quot;</span> -&gt; <span class="s">&quot;ffn&quot;</span>, {<span class="s">&quot;ln1&quot;</span>, <span class="s">&quot;ffn&quot;</span>} -&gt; <span class="s">&quot;add2&quot;</span> -&gt; <span class="s">&quot;ln2&quot;</span>},
+   <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, d}];
+decoderLayerNet[d_Integer, h_Integer, dff_Integer] := NetGraph[&lt;|
+    <span class="s">&quot;self&quot;</span> -&gt; mhaNet[d, h, True], <span class="s">&quot;add1&quot;</span> -&gt; TotalLayer[], <span class="s">&quot;ln1&quot;</span> -&gt; NormalizationLayer[2, 2],
+    <span class="s">&quot;cross&quot;</span> -&gt; mhaNet[d, h], <span class="s">&quot;add2&quot;</span> -&gt; TotalLayer[], <span class="s">&quot;ln2&quot;</span> -&gt; NormalizationLayer[2, 2],
+    <span class="s">&quot;ffn&quot;</span> -&gt; ffnNet[d, dff], <span class="s">&quot;add3&quot;</span> -&gt; TotalLayer[], <span class="s">&quot;ln3&quot;</span> -&gt; NormalizationLayer[2, 2]|&gt;,
+   {NetPort[<span class="s">&quot;Input&quot;</span>] -&gt; NetPort[<span class="s">&quot;self&quot;</span>, <span class="s">&quot;Query&quot;</span>], NetPort[<span class="s">&quot;Input&quot;</span>] -&gt; NetPort[<span class="s">&quot;self&quot;</span>, <span class="s">&quot;Memory&quot;</span>], {NetPort[<span class="s">&quot;Input&quot;</span>], <span class="s">&quot;self&quot;</span>} -&gt; <span class="s">&quot;add1&quot;</span> -&gt; <span class="s">&quot;ln1&quot;</span>,
+    <span class="s">&quot;ln1&quot;</span> -&gt; NetPort[<span class="s">&quot;cross&quot;</span>, <span class="s">&quot;Query&quot;</span>], NetPort[<span class="s">&quot;Memory&quot;</span>] -&gt; NetPort[<span class="s">&quot;cross&quot;</span>, <span class="s">&quot;Memory&quot;</span>], {<span class="s">&quot;ln1&quot;</span>, <span class="s">&quot;cross&quot;</span>} -&gt; <span class="s">&quot;add2&quot;</span> -&gt; <span class="s">&quot;ln2&quot;</span> -&gt; <span class="s">&quot;ffn&quot;</span>, {<span class="s">&quot;ln2&quot;</span>, <span class="s">&quot;ffn&quot;</span>} -&gt; <span class="s">&quot;add3&quot;</span> -&gt; <span class="s">&quot;ln3&quot;</span>},
+   <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, d}, <span class="s">&quot;Memory&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, d}];
+freq[d_Integer] := Flatten@Table[{1., 1.}/10000.^(2 i/d), {i, 0, d/2 - 1}];
+phase[d_Integer] := Table[If[EvenQ[j], 0., N[Pi/2]], {j, 0, d - 1}];
+peNet[d_Integer] := NetGraph[&lt;|<span class="s">&quot;idx&quot;</span> -&gt; SequenceIndicesLayer[], <span class="s">&quot;pos&quot;</span> -&gt; ElementwiseLayer[# - 1. &amp;], <span class="s">&quot;col&quot;</span> -&gt; ReplicateLayer[1, 2],
+    <span class="s">&quot;angle&quot;</span> -&gt; NetMapOperator[LinearLayer[d, <span class="s">&quot;Weights&quot;</span> -&gt; List /@ freq[d], <span class="s">&quot;Biases&quot;</span> -&gt; phase[d], LearningRateMultipliers -&gt; 0]],
+    <span class="s">&quot;sin&quot;</span> -&gt; ElementwiseLayer[Sin], <span class="s">&quot;add&quot;</span> -&gt; TotalLayer[]|&gt;,
+   {NetPort[<span class="s">&quot;Input&quot;</span>] -&gt; <span class="s">&quot;idx&quot;</span> -&gt; <span class="s">&quot;pos&quot;</span> -&gt; <span class="s">&quot;col&quot;</span> -&gt; <span class="s">&quot;angle&quot;</span> -&gt; <span class="s">&quot;sin&quot;</span>, {NetPort[<span class="s">&quot;Input&quot;</span>], <span class="s">&quot;sin&quot;</span>} -&gt; <span class="s">&quot;add&quot;</span>}, <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, d}];
+settings = &lt;|<span class="s">&quot;d&quot;</span> -&gt; 32, <span class="s">&quot;heads&quot;</span> -&gt; 4, <span class="s">&quot;dff&quot;</span> -&gt; 128, <span class="s">&quot;layers&quot;</span> -&gt; 2, <span class="s">&quot;smoothing&quot;</span> -&gt; 0.1, <span class="s">&quot;warmup&quot;</span> -&gt; 400,
+   <span class="s">&quot;train&quot;</span> -&gt; 12000, <span class="s">&quot;test&quot;</span> -&gt; 100, <span class="s">&quot;rounds&quot;</span> -&gt; 40, <span class="s">&quot;batch&quot;</span> -&gt; 64, <span class="s">&quot;beam&quot;</span> -&gt; 4, <span class="s">&quot;alpha&quot;</span> -&gt; 0.6|&gt;;
+<span class="c">(* the whole model: teacher forcing (the decoder reads the target without its last token and predicts it without its first);
+   label smoothing by a frozen EmbeddingLayer whose rows are the smoothed targets; one shared array &quot;W&quot; for both embeddings and the output *)</span>
+model[s_Association] := Module[{d = s[<span class="s">&quot;d&quot;</span>], h = s[<span class="s">&quot;heads&quot;</span>], dff = s[<span class="s">&quot;dff&quot;</span>], n = s[<span class="s">&quot;layers&quot;</span>], V = Length[vocab], ε = s[<span class="s">&quot;smoothing&quot;</span>]},
+   NetGraph[Join[&lt;|
+      <span class="s">&quot;embS&quot;</span> -&gt; EmbeddingLayer[d, V, <span class="s">&quot;Weights&quot;</span> -&gt; NetSharedArray[<span class="s">&quot;W&quot;</span>]], <span class="s">&quot;scaleS&quot;</span> -&gt; ElementwiseLayer[Evaluate[Sqrt[N@d]] # &amp;], <span class="s">&quot;peS&quot;</span> -&gt; peNet[d],
+      <span class="s">&quot;enc&quot;</span> -&gt; NetChain[Table[encoderLayerNet[d, h, dff], n]],
+      <span class="s">&quot;most&quot;</span> -&gt; SequenceMostLayer[],
+      <span class="s">&quot;embT&quot;</span> -&gt; EmbeddingLayer[d, V, <span class="s">&quot;Weights&quot;</span> -&gt; NetSharedArray[<span class="s">&quot;W&quot;</span>]], <span class="s">&quot;scaleT&quot;</span> -&gt; ElementwiseLayer[Evaluate[Sqrt[N@d]] # &amp;], <span class="s">&quot;peT&quot;</span> -&gt; peNet[d]|&gt;,
+     AssociationMap[decoderLayerNet[d, h, dff] &amp;, Table[<span class="s">&quot;dec&quot;</span> &lt;&gt; ToString[i], {i, n}]],
+     &lt;|<span class="s">&quot;out&quot;</span> -&gt; NetMapOperator[LinearLayer[V, <span class="s">&quot;Weights&quot;</span> -&gt; NetSharedArray[<span class="s">&quot;W&quot;</span>]]], <span class="s">&quot;soft&quot;</span> -&gt; SoftmaxLayer[], <span class="s">&quot;rest&quot;</span> -&gt; SequenceRestLayer[],
+      <span class="s">&quot;smooth&quot;</span> -&gt; EmbeddingLayer[V, V, <span class="s">&quot;Weights&quot;</span> -&gt; (1 - ε) IdentityMatrix[V] + ε/V, LearningRateMultipliers -&gt; 0],
+      <span class="s">&quot;loss&quot;</span> -&gt; CrossEntropyLossLayer[<span class="s">&quot;Probabilities&quot;</span>]|&gt;],
+    Join[{NetPort[<span class="s">&quot;Input&quot;</span>] -&gt; <span class="s">&quot;embS&quot;</span> -&gt; <span class="s">&quot;scaleS&quot;</span> -&gt; <span class="s">&quot;peS&quot;</span> -&gt; <span class="s">&quot;enc&quot;</span>, NetPort[<span class="s">&quot;Target&quot;</span>] -&gt; <span class="s">&quot;most&quot;</span> -&gt; <span class="s">&quot;embT&quot;</span> -&gt; <span class="s">&quot;scaleT&quot;</span> -&gt; <span class="s">&quot;peT&quot;</span> -&gt; NetPort[<span class="s">&quot;dec1&quot;</span>, <span class="s">&quot;Input&quot;</span>]},
+     Table[<span class="s">&quot;enc&quot;</span> -&gt; NetPort[<span class="s">&quot;dec&quot;</span> &lt;&gt; ToString[i], <span class="s">&quot;Memory&quot;</span>], {i, n}], Table[<span class="s">&quot;dec&quot;</span> &lt;&gt; ToString[i - 1] -&gt; NetPort[<span class="s">&quot;dec&quot;</span> &lt;&gt; ToString[i], <span class="s">&quot;Input&quot;</span>], {i, 2, n}],
+     {<span class="s">&quot;dec&quot;</span> &lt;&gt; ToString[n] -&gt; <span class="s">&quot;out&quot;</span> -&gt; <span class="s">&quot;soft&quot;</span> -&gt; NetPort[<span class="s">&quot;Probabilities&quot;</span>], NetPort[<span class="s">&quot;Target&quot;</span>] -&gt; <span class="s">&quot;rest&quot;</span> -&gt; <span class="s">&quot;smooth&quot;</span> -&gt; NetPort[<span class="s">&quot;loss&quot;</span>, <span class="s">&quot;Target&quot;</span>],
+      <span class="s">&quot;soft&quot;</span> -&gt; NetPort[<span class="s">&quot;loss&quot;</span>, <span class="s">&quot;Input&quot;</span>], <span class="s">&quot;loss&quot;</span> -&gt; NetPort[<span class="s">&quot;Loss&quot;</span>]}],
+    <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, Restricted[<span class="s">&quot;Integer&quot;</span>, V]}, <span class="s">&quot;Target&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, Restricted[<span class="s">&quot;Integer&quot;</span>, V]}]];
+trainRate[step_?NumericQ, s_Association] := s[<span class="s">&quot;d&quot;</span>]^-0.5 Min[Max[step, 1]^-0.5, Max[step, 1] s[<span class="s">&quot;warmup&quot;</span>]^-1.5];
+train[s_Association, pairs_List] := Module[{peak = s[<span class="s">&quot;d&quot;</span>]^-0.5 s[<span class="s">&quot;warmup&quot;</span>]^-0.5},
+   NetTrain[NetInitialize@model[s], &lt;|<span class="s">&quot;Input&quot;</span> -&gt; (encode[#Source] &amp; /@ pairs), <span class="s">&quot;Target&quot;</span> -&gt; (encode[Join[{<span class="s">&quot;&lt;s&gt;&quot;</span>}, #Target, {<span class="s">&quot;&lt;/s&gt;&quot;</span>}]] &amp; /@ pairs)|&gt;,
+    All, LossFunction -&gt; <span class="s">&quot;Loss&quot;</span>, BatchSize -&gt; s[<span class="s">&quot;batch&quot;</span>], MaxTrainingRounds -&gt; s[<span class="s">&quot;rounds&quot;</span>],
+    Method -&gt; {<span class="s">&quot;ADAM&quot;</span>, <span class="s">&quot;Beta1&quot;</span> -&gt; 0.9, <span class="s">&quot;Beta2&quot;</span> -&gt; 0.98, <span class="s">&quot;LearningRate&quot;</span> -&gt; peak, <span class="s">&quot;LearningRateSchedule&quot;</span> -&gt; (trainRate[#1, s]/peak &amp;)},
+    TrainingProgressReporting -&gt; None, TargetDevice -&gt; <span class="s">&quot;CPU&quot;</span>]];
+<span class="c">(* decoding: log p(next token) for several prefixes at once; the prefix grammar; beam search with a length penalty *)</span>
+nextLogProbs[net_, src_List, prefixes_List] := Log[Clip[Last /@ net[&lt;|<span class="s">&quot;Input&quot;</span> -&gt; ConstantArray[encode[src], Length[prefixes]],
+       <span class="s">&quot;Target&quot;</span> -&gt; (Append[encode[#], 1] &amp; /@ prefixes)|&gt;, NetPort[<span class="s">&quot;Probabilities&quot;</span>]], {10^-12, 1}]];
+need[prefix_List] := 1 + Total[tArity[#] - 1 &amp; /@ Rest[prefix]];
+allowed[prefix_List, grammar_] := Which[! TrueQ[grammar], Rest[vocab], need[prefix] == 0, {<span class="s">&quot;&lt;/s&gt;&quot;</span>}, True, Join[atoms, {otimes, oplus}]];
+beamSearch[net_, src_List, width_Integer, grammar_, α_ : 0.6, maxLen_ : 42] := Module[{beams = {{{<span class="s">&quot;&lt;s&gt;&quot;</span>}, 0.}}, done = {}, lps, cands},
+   Do[lps = nextLogProbs[net, src, First /@ beams];
+    cands = Flatten[Table[With[{b = beams[[i]], lp = AssociationThread[vocab -&gt; lps[[i]]]},
+        Table[{Append[b[[1]], t], b[[2]] + lp[t]}, {t, allowed[b[[1]], grammar]}]], {i, Length[beams]}], 1];
+    cands = TakeLargestBy[cands, Last, UpTo[width]];
+    done = Join[done, Select[cands, Last[First[#]] === <span class="s">&quot;&lt;/s&gt;&quot;</span> &amp;]]; beams = Select[cands, Last[First[#]] =!= <span class="s">&quot;&lt;/s&gt;&quot;</span> &amp;];
+    If[beams === {} || Length[done] &gt;= width, Break[]], {maxLen}];
+   {If[Last[First[#]] === <span class="s">&quot;&lt;/s&gt;&quot;</span>, Most@Rest@First[#], Rest@First[#]], #[[2]]} &amp; /@ SortBy[If[done === {}, beams, done], -#[[2]]/((5 + Length[#[[1]]])/6.)^α &amp;]];
+<span class="c">(* saving a trained net into its own notebook, as one Input cell  ownNet = Uncompress[&quot;...&quot;]; *)</span>
+saveNet[net_, file_String] := Export[file, Notebook[{Cell[BoxData[RowBox[{
+       <span class="s">&quot;(* id: &quot;</span> &lt;&gt; CreateUUID[] &lt;&gt; <span class="s">&quot; \[CenterDot] unit4_build_your_own_nets \[CenterDot] cell 1 of 1 \[CenterDot] updated &quot;</span> &lt;&gt;
+        DateString[TimeZoneConvert[Now, 0], {<span class="s">&quot;Year&quot;</span>, <span class="s">&quot;-&quot;</span>, <span class="s">&quot;Month&quot;</span>, <span class="s">&quot;-&quot;</span>, <span class="s">&quot;Day&quot;</span>, <span class="s">&quot; &quot;</span>, <span class="s">&quot;Hour&quot;</span>, <span class="s">&quot;:&quot;</span>, <span class="s">&quot;Minute&quot;</span>}] &lt;&gt; <span class="s">&quot; UTC *)&quot;</span>, <span class="s">&quot;\n&quot;</span>,
+       RowBox[{<span class="s">&quot;ownNet&quot;</span>, <span class="s">&quot;=&quot;</span>, RowBox[{<span class="s">&quot;Uncompress&quot;</span>, <span class="s">&quot;[&quot;</span>, <span class="s">&quot;\&quot;&quot;</span> &lt;&gt; Compress[net] &lt;&gt; <span class="s">&quot;\&quot;&quot;</span>, <span class="s">&quot;]&quot;</span>}]}], <span class="s">&quot;;&quot;</span>}]], <span class="s">&quot;Input&quot;</span>]}], <span class="s">&quot;NB&quot;</span>];
+SeedRandom[2026];</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit4_build_your_own.py, §1</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">import itertools
+import math
+import os
+import random
+import sys
+import time
+from collections import Counter
+from functools import lru_cache
+
+import torch
+from torch import nn
+
+random.seed(2026)
+torch.manual_seed(2026)
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def show(label, value, notebook=None):
+    print(<span class="s">f&quot;  {label}: {value}&quot;</span> + (<span class="s">f&quot;   (notebook: {notebook})&quot;</span> if notebook is not None else <span class="s">&quot;&quot;</span>))
+
+ATOMS = [<span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>]
+OTIMES, OPLUS = <span class="s">&quot;⨂&quot;</span>, <span class="s">&quot;⨁&quot;</span>
+VOCAB = [<span class="s">&quot;&lt;s&gt;&quot;</span>, <span class="s">&quot;&lt;/s&gt;&quot;</span>, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>, OTIMES, OPLUS, <span class="s">&quot;(&quot;</span>, <span class="s">&quot;)&quot;</span>]
+INDEX = {t: i for i, t in enumerate(VOCAB)}          <span class="c"># 0-based here; Wolfram counts from 1</span>
+
+
+def t_arity(t):
+    return 2 if t in (OTIMES, OPLUS) else 0
+
+
+<span class="c"># data: uniform binary trees (Unit 2, Algorithm 1), decorated with ⨂/⨁ and atoms</span>
+@lru_cache(None)
+def n_bin(e, n):
+    if n == 0:
+        return 1
+    if e == 0:
+        return 0
+    return n_bin(e - 1, n) + n_bin(e + 1, n - 1)
+
+
+def binary_tree(n):
+    e, out = 1, []
+    while n &gt; 0:
+        ks = list(range(e))
+        k = random.choices(ks, weights=[n_bin(e - k + 1, n - 1) for k in ks])[0]
+        out += [0] * k + [2]
+        e, n = e - k + 1, n - 1
+    return out + [0] * e
+
+
+def random_prefix(n):
+    return [random.choice([OTIMES, OPLUS]) if s == 2 else random.choice(ATOMS) for s in binary_tree(n)]
+
+
+def parse_t(tokens):
+    <span class="c">&quot;&quot;&quot;Prefix tokens -&gt; tree (an atom, or (op, left, right)); None unless exactly one tree.&quot;&quot;&quot;</span>
+    pos = 0
+
+    def rec():
+        nonlocal pos
+        if pos &gt;= len(tokens):
+            raise ValueError
+        t = tokens[pos]
+        pos += 1
+        if t_arity(t) == 2:
+            return (t, rec(), rec())
+        if t in ATOMS:
+            return t
+        raise ValueError
+
+    try:
+        r = rec()
+    except ValueError:
+        return None
+    return r if pos == len(tokens) else None
+
+
+def infix(t):
+    <span class="c">&quot;&quot;&quot;Infix with the fewest parentheses: ⨂ binds tighter than ⨁, so only a ⨁ under a ⨂ needs them.&quot;&quot;&quot;</span>
+    if isinstance(t, str):
+        return [t]
+    op, l, r = t
+    if op == OPLUS:
+        return infix(l) + [OPLUS] + infix(r)
+    return paren(l) + [OTIMES] + paren(r)
+
+
+def paren(t):
+    return [<span class="s">&quot;(&quot;</span>] + infix(t) + [<span class="s">&quot;)&quot;</span>] if not isinstance(t, str) and t[0] == OPLUS else infix(t)
+
+
+<span class="c"># the oracle: an expression is a list of words; ⨁ joins lists, ⨂ multiplies every word by every word</span>
+def words(t):
+    if isinstance(t, str):
+        return [[t]]
+    op, l, r = t
+    if op == OPLUS:
+        return words(l) + words(r)
+    return [u + v for u in words(l) for v in words(r)]
+
+
+def word_tokens(w):
+    return [w[0]] if len(w) == 1 else [OTIMES, w[0]] + word_tokens(w[1:])
+
+
+def sum_tokens(ws):
+    return word_tokens(ws[0]) if len(ws) == 1 else [OPLUS] + word_tokens(ws[0]) + sum_tokens(ws[1:])
+
+
+def expand(t):
+    return sum_tokens(words(t))
+
+
+def equivalent(tree, tokens):
+    t = parse_t(tokens)
+    return t is not None and sorted(words(t)) == sorted(words(tree))
+
+
+def make_pair():
+    while True:
+        tree = parse_t(random_prefix(random.randint(1, 5)))
+        src, tgt = infix(tree), expand(tree)
+        if len(src) &lt;= 25 and len(tgt) &lt;= 40:
+            return {<span class="s">&quot;Tree&quot;</span>: tree, <span class="s">&quot;Source&quot;</span>: src, <span class="s">&quot;Target&quot;</span>: tgt}
+
+
+def encode(tokens):
+    return [INDEX[t] for t in tokens]
+
+
+<span class="c"># the net: the parts of Unit 3, here as PyTorch layers (post-norm, ε = 0.001, as in Wolfram)</span>
+SETTINGS = {<span class="s">&quot;d&quot;</span>: 32, <span class="s">&quot;heads&quot;</span>: 4, <span class="s">&quot;dff&quot;</span>: 128, <span class="s">&quot;layers&quot;</span>: 2, <span class="s">&quot;smoothing&quot;</span>: 0.1, <span class="s">&quot;warmup&quot;</span>: 400,
+            <span class="s">&quot;train&quot;</span>: 12000, <span class="s">&quot;test&quot;</span>: 100, <span class="s">&quot;rounds&quot;</span>: 40, <span class="s">&quot;batch&quot;</span>: 64, <span class="s">&quot;beam&quot;</span>: 4, <span class="s">&quot;alpha&quot;</span>: 0.6}
+
+
+def position_codes(n, d):
+    pos = torch.arange(n, dtype=torch.float32)[:, None]
+    w = (1.0 / 10000.0 ** (2 * torch.arange(d // 2) / d)).repeat_interleave(2)
+    ph = torch.tensor([0.0, math.pi / 2]).repeat(d // 2)
+    return torch.sin(pos * w + ph)
+
+
+class OwnNet(nn.Module):
+    <span class="c">&quot;&quot;&quot;Encoder–decoder transformer with one shared array W for both embeddings and the output projection.&quot;&quot;&quot;</span>
+
+    def __init__(self, s):
+        super().__init__()
+        d, V = s[<span class="s">&quot;d&quot;</span>], len(VOCAB)
+        self.d = d
+        self.W = nn.Parameter(torch.empty(V, d).uniform_(-1, 1) / math.sqrt(d))
+        self.out_bias = nn.Parameter(torch.zeros(V))
+        mk = dict(d_model=d, nhead=s[<span class="s">&quot;heads&quot;</span>], dim_feedforward=s[<span class="s">&quot;dff&quot;</span>], dropout=0.0, layer_norm_eps=1e-3,
+                  batch_first=True, norm_first=False)
+        self.enc = nn.ModuleList(nn.TransformerEncoderLayer(**mk) for _ in range(s[<span class="s">&quot;layers&quot;</span>]))
+        self.dec = nn.ModuleList(nn.TransformerDecoderLayer(**mk) for _ in range(s[<span class="s">&quot;layers&quot;</span>]))
+
+    def embed(self, ids):
+        return self.W[ids] * math.sqrt(self.d) + position_codes(ids.shape[1], self.d)
+
+    def encode(self, src, src_pad):
+        m = self.embed(src)
+        for layer in self.enc:
+            m = layer(m, src_key_padding_mask=src_pad)
+        return m
+
+    def decode(self, mem, src_pad, tgt_in, tgt_pad=None):
+        <span class="c">&quot;&quot;&quot;Log-probabilities of the next token at every position of tgt_in.&quot;&quot;&quot;</span>
+        y = self.embed(tgt_in)
+        n = tgt_in.shape[1]
+        causal = torch.triu(torch.ones(n, n, dtype=torch.bool), 1)     <span class="c"># True = may not attend</span>
+        for layer in self.dec:
+            y = layer(y, mem, tgt_mask=causal, tgt_is_causal=True, tgt_key_padding_mask=tgt_pad, memory_key_padding_mask=src_pad)
+        return torch.log_softmax(y @ self.W.T + self.out_bias, dim=-1)
+
+
+PAD = len(VOCAB)        <span class="c"># a padding index outside the vocabulary, masked everywhere</span>
+
+
+def batch_of(seqs):
+    n = max(map(len, seqs))
+    ids = torch.tensor([s + [0] * (n - len(s)) for s in seqs])
+    pad = torch.tensor([[False] * len(s) + [True] * (n - len(s)) for s in seqs])
+    return ids, pad
+
+
+def train_rate(step, s):
+    step = max(step, 1)
+    return s[<span class="s">&quot;d&quot;</span>] ** -0.5 * min(step ** -0.5, step * s[<span class="s">&quot;warmup&quot;</span>] ** -1.5)
+
+
+def train(s, pairs):
+    <span class="c">&quot;&quot;&quot;Teacher forcing: the decoder reads the target without its last token and predicts it without its first.
+    The loss is the cross-entropy against the label-smoothed target (ε = 0.1), averaged over tokens.&quot;&quot;&quot;</span>
+    net = OwnNet(s)
+    opt = torch.optim.Adam(net.parameters(), lr=1.0, betas=(0.9, 0.98), eps=1e-8)
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda step: train_rate(step + 1, s))
+    V, eps = len(VOCAB), s[<span class="s">&quot;smoothing&quot;</span>]
+    smooth = (1 - eps) * torch.eye(V) + eps / V
+    data = [(encode(p[<span class="s">&quot;Source&quot;</span>]), encode([<span class="s">&quot;&lt;s&gt;&quot;</span>] + p[<span class="s">&quot;Target&quot;</span>] + [<span class="s">&quot;&lt;/s&gt;&quot;</span>])) for p in pairs]
+    losses, t0 = [], time.time()
+    for _ in range(s[<span class="s">&quot;rounds&quot;</span>]):
+        random.shuffle(data)
+        total = count = 0.0
+        for i in range(0, len(data), s[<span class="s">&quot;batch&quot;</span>]):
+            chunk = data[i:i + s[<span class="s">&quot;batch&quot;</span>]]
+            src, src_pad = batch_of([a for a, _ in chunk])
+            tgt, tgt_pad = batch_of([b for _, b in chunk])
+            logp = net.decode(net.encode(src, src_pad), src_pad, tgt[:, :-1], tgt_pad[:, :-1])
+            keep = ~tgt_pad[:, 1:]
+            loss_tok = -(smooth[tgt[:, 1:]] * logp).sum(-1)
+            loss = loss_tok[keep].mean()
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+            sched.step()
+            total += loss.item() * keep.sum().item()
+            count += keep.sum().item()
+        losses.append(total / count)
+    return net, losses, time.time() - t0
+
+
+<span class="c"># decoding: the prefix grammar, and beam search with a length penalty</span>
+def need(prefix):
+    return 1 + sum(t_arity(t) - 1 for t in prefix[1:])
+
+
+def allowed(prefix, grammar):
+    if not grammar:
+        return VOCAB[1:]
+    return [<span class="s">&quot;&lt;/s&gt;&quot;</span>] if need(prefix) == 0 else ATOMS + [OTIMES, OPLUS]
+
+
+@torch.no_grad()
+def beam_search(net, src, width, grammar, alpha=0.6, max_len=42):
+    s_ids, s_pad = batch_of([encode(src)])
+    mem = net.encode(s_ids, s_pad)
+    beams, done = [([<span class="s">&quot;&lt;s&gt;&quot;</span>], 0.0)], []
+    for _ in range(max_len):
+        t_ids, _ = batch_of([encode(b) for b, _ in beams])
+        lps = net.decode(mem.expand(len(beams), -1, -1), s_pad.expand(len(beams), -1), t_ids)[:, -1]
+        cands = [(b + [t], sc + lps[i, INDEX[t]].item()) for i, (b, sc) in enumerate(beams) for t in allowed(b, grammar)]
+        cands = sorted(cands, key=lambda c: -c[1])[:width]
+        done += [c for c in cands if c[0][-1] == <span class="s">&quot;&lt;/s&gt;&quot;</span>]
+        beams = [c for c in cands if c[0][-1] != <span class="s">&quot;&lt;/s&gt;&quot;</span>]
+        if not beams or len(done) &gt;= width:
+            break
+    ranked = sorted(done or beams, key=lambda c: -c[1] / ((5 + len(c[0])) / 6) ** alpha)
+    return [(b[1:-1] if b[-1] == <span class="s">&quot;&lt;/s&gt;&quot;</span> else b[1:], sc) for b, sc in ranked]</pre></div></div><h2 id="sec-2">2. The task: expand</h2><p class="sec-link"><a href="04-build-your-own.html#the-task-expand">Read §2 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §2</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">examples = Table[makePair[], 5];
+Grid[Prepend[{Row[#Source, <span class="s">&quot; &quot;</span>], Row[#Target, <span class="s">&quot; &quot;</span>]} &amp; /@ examples, {<span class="s">&quot;source (infix)&quot;</span>, <span class="s">&quot;target (expansion, prefix)&quot;</span>}], Frame -&gt; All, Alignment -&gt; Left, Background -&gt; {None, {LightGray}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">lengths = Table[With[{p = makePair[]}, {Length[p[<span class="s">&quot;Source&quot;</span>]], Length[p[<span class="s">&quot;Target&quot;</span>]]}], 3000];
+ListPlot[Tally[lengths][[All, 1]], PlotStyle -&gt; Directive[RGBColor[0.98, 0.56, 0.17], PointSize[0.012]], Frame -&gt; True,
+ FrameLabel -&gt; {<span class="s">&quot;source length (tokens)&quot;</span>, <span class="s">&quot;target length (tokens)&quot;</span>}, PlotLabel -&gt; <span class="s">&quot;Expansion can multiply the length&quot;</span>, ImageSize -&gt; 480,
+ Epilog -&gt; {Dashed, GrayLevel[0.5], Line[{{0, 0}, {25, 25}}]}, ImagePadding -&gt; {{60, 10}, {40, 30}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">N@Mean[Boole[#[[2]] &gt; #[[1]]] &amp; /@ lengths]</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit4_build_your_own.py, §2</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§2  The task: expand&quot;</span>)
+for p in (make_pair() for _ in range(5)):
+    print(<span class="s">f&quot;    {&#x27; &#x27;.join(p[&#x27;Source&#x27;]):&lt;28} → {&#x27; &#x27;.join(p[&#x27;Target&#x27;])}&quot;</span>)
+lengths = [(len(p[<span class="s">&quot;Source&quot;</span>]), len(p[<span class="s">&quot;Target&quot;</span>])) for p in (make_pair() for _ in range(3000))]
+show(<span class="s">&quot;fraction of pairs with a longer target&quot;</span>, round(sum(t &gt; s for s, t in lengths) / len(lengths), 3), <span class="s">&quot;0.288&quot;</span>)</pre></div></div><h2 id="sec-3">3. The data</h2><p class="sec-link"><a href="04-build-your-own.html#the-data">Read §3 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §3</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{infix[parseT[{otimes, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>}]], infix[parseT[{oplus, <span class="s">&quot;a&quot;</span>, otimes, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>}]]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">b4 = Select[Tuples[{0, 2}, 9], parseT[# /. {0 -&gt; <span class="s">&quot;a&quot;</span>, 2 -&gt; oplus}] =!= $Failed &amp;]; s4 = Counts[Table[binaryTree[4], 14000]];
+{Length[b4], Sort[Keys[s4]] == Sort[b4], Min[Values[s4]], Max[Values[s4]]}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit4_build_your_own.py, §3</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§3  The data&quot;</span>)
+show(<span class="s">&quot;infix of ⨂ ⨁ a b c and ⨁ a ⨂ b c&quot;</span>, (<span class="s">&quot; &quot;</span>.join(infix(parse_t([OTIMES, OPLUS, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>]))),
+     <span class="s">&quot; &quot;</span>.join(infix(parse_t([OPLUS, <span class="s">&quot;a&quot;</span>, OTIMES, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>])))), <span class="s">&quot;( a ⨁ b ) ⨂ c; a ⨁ b ⨂ c&quot;</span>)
+b4 = [t for t in itertools.product([0, 2], repeat=9) if parse_t([<span class="s">&quot;a&quot;</span> if s == 0 else OPLUS for s in t]) is not None]
+s4 = Counter(tuple(binary_tree(4)) for _ in range(14000))
+show(<span class="s">&quot;binary trees with 4 operators; all reached; fewest and most samples&quot;</span>, (len(b4), sorted(s4) == sorted(b4), min(s4.values()), max(s4.values())),
+     <span class="s">&quot;14, True, 944, 1046&quot;</span>)</pre></div></div><h2 id="sec-4">4. The oracle</h2><p class="sec-link"><a href="04-build-your-own.html#the-oracle">Read §4 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §4</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{words[parseT[{otimes, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, oplus, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>}]], expand[parseT[{otimes, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, oplus, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>}]]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">t1 = parseT[{otimes, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>}];
+{equivalentQ[t1, {oplus, otimes, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>, otimes, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;c&quot;</span>}], equivalentQ[t1, {oplus, otimes, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;a&quot;</span>, otimes, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;b&quot;</span>}], AllTrue[Table[makePair[], 500], equivalentQ[#Tree, #Target] &amp;]}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit4_build_your_own.py, §4</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§4  The oracle&quot;</span>)
+t = parse_t([OTIMES, OPLUS, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, OPLUS, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>])
+show(<span class="s">&quot;words and expansion of (a⨁b)⨂(c⨁d)&quot;</span>, ([<span class="s">&quot;&quot;</span>.join(w) for w in words(t)], <span class="s">&quot; &quot;</span>.join(expand(t))), <span class="s">&quot;{ac, ad, bc, bd}; 15 tokens&quot;</span>)
+t1 = parse_t([OTIMES, OPLUS, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>])
+show(<span class="s">&quot;order of ⨁ free, order of ⨂ fixed, 500 pairs&quot;</span>,
+     (equivalent(t1, [OPLUS, OTIMES, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>, OTIMES, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;c&quot;</span>]), equivalent(t1, [OPLUS, OTIMES, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;a&quot;</span>, OTIMES, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;b&quot;</span>]),
+      all(equivalent(p[<span class="s">&quot;Tree&quot;</span>], p[<span class="s">&quot;Target&quot;</span>]) for p in (make_pair() for _ in range(500)))), <span class="s">&quot;True, False, True&quot;</span>)</pre></div></div><h2 id="sec-5">5. The net, assembled from Unit 3</h2><p class="sec-link"><a href="04-build-your-own.html#the-net-assembled-from-unit-3">Read §5 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §5</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">net0 = NetInitialize@model[settings];
+{Information[net0, <span class="s">&quot;ArraysTotalElementCount&quot;</span>], Normal@NetExtract[net0, {<span class="s">&quot;embS&quot;</span>, <span class="s">&quot;Weights&quot;</span>}] == Normal@NetExtract[net0, {<span class="s">&quot;embT&quot;</span>, <span class="s">&quot;Weights&quot;</span>}] == Normal@NetExtract[net0, {<span class="s">&quot;out&quot;</span>, <span class="s">&quot;Net&quot;</span>, <span class="s">&quot;Weights&quot;</span>}]}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit4_build_your_own.py, §5</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§5  The net&quot;</span>)
+net0 = OwnNet(SETTINGS)
+n_learned = sum(p.numel() for p in net0.parameters())
+show(<span class="s">&quot;learned numbers (+ 100 smoothing + 128 position numbers in Wolfram&#x27;s count)&quot;</span>, (n_learned, n_learned + 100 + 128), <span class="s">&quot;59950&quot;</span>)</pre></div></div><h2 id="sec-6">6. Training</h2><p class="sec-link"><a href="04-build-your-own.html#training">Read §6 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §6</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">test = Table[makePair[], settings[<span class="s">&quot;test&quot;</span>]]; testSources = Union[#Source &amp; /@ test];
+pairs = {}; While[Length[pairs] &lt; settings[<span class="s">&quot;train&quot;</span>], With[{p = makePair[]}, If[! MemberQ[testSources, p[<span class="s">&quot;Source&quot;</span>]], AppendTo[pairs, p]]]];
+result = train[settings, pairs]; ownNet = result[<span class="s">&quot;TrainedNet&quot;</span>]; losses = result[<span class="s">&quot;RoundLossList&quot;</span>];
+{Length[pairs], Length[test], Round@With[{t = result[<span class="s">&quot;TotalTrainingTime&quot;</span>]}, If[QuantityQ[t], QuantityMagnitude[UnitConvert[t, <span class="s">&quot;Seconds&quot;</span>]], t]]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">floor = -(0.91 Log[0.91] + 9 0.01 Log[0.01]);
+ListLinePlot[losses, PlotStyle -&gt; RGBColor[0.98, 0.56, 0.17], Frame -&gt; True, FrameLabel -&gt; {<span class="s">&quot;round&quot;</span>, <span class="s">&quot;training loss&quot;</span>}, PlotRange -&gt; {0, All},
+ Epilog -&gt; {Dashed, GrayLevel[0.4], Line[{{1, floor}, {Length[losses], floor}}]}, PlotLabel -&gt; <span class="s">&quot;Training loss and its floor (dashed)&quot;</span>, ImageSize -&gt; 480, ImagePadding -&gt; {{60, 10}, {40, 30}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{floor, First[losses], Last[losses], Last[losses] &lt; First[losses]/2, Last[losses] &gt; floor}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit4_build_your_own.py, §6</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§6  Training&quot;</span>)
+test = [make_pair() for _ in range(SETTINGS[<span class="s">&quot;test&quot;</span>])]
+test_sources = {tuple(p[<span class="s">&quot;Source&quot;</span>]) for p in test}
+pairs = []
+while len(pairs) &lt; SETTINGS[<span class="s">&quot;train&quot;</span>]:
+    p = make_pair()
+    if tuple(p[<span class="s">&quot;Source&quot;</span>]) not in test_sources:
+        pairs.append(p)
+saved = os.path.join(HERE, <span class="s">&quot;unit4_own_net.pt&quot;</span>)
+if <span class="s">&quot;--load&quot;</span> in sys.argv and os.path.exists(saved):
+    own_net = OwnNet(SETTINGS)
+    own_net.load_state_dict(torch.load(saved))
+    losses, seconds = [], 0.0
+    print(<span class="s">&quot;    loaded&quot;</span>, saved)
+else:
+    own_net, losses, seconds = train(SETTINGS, pairs)
+    floor = -(0.91 * math.log(0.91) + 9 * 0.01 * math.log(0.01))
+    show(<span class="s">&quot;pairs; test; seconds&quot;</span>, (len(pairs), len(test), round(seconds)), <span class="s">&quot;12000, 100, 208&quot;</span>)
+    show(<span class="s">&quot;floor; first and last loss; fell by half; above floor&quot;</span>,
+         (round(floor, 4), round(losses[0], 4), round(losses[-1], 4), losses[-1] &lt; losses[0] / 2, losses[-1] &gt; floor),
+         <span class="s">&quot;0.5003; 1.5087, 0.5078; True, True&quot;</span>)
+own_net.eval()</pre></div></div><h2 id="sec-7">7. Decoding and checking</h2><p class="sec-link"><a href="04-build-your-own.html#decoding-and-checking">Read §7 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §7</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{need[{<span class="s">&quot;&lt;s&gt;&quot;</span>, oplus, <span class="s">&quot;a&quot;</span>}], allowed[{<span class="s">&quot;&lt;s&gt;&quot;</span>, oplus, <span class="s">&quot;a&quot;</span>}, True], need[{<span class="s">&quot;&lt;s&gt;&quot;</span>, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>}], allowed[{<span class="s">&quot;&lt;s&gt;&quot;</span>, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>}, True]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">greedy = beamSearch[ownNet, #Source, 1, False] &amp; /@ test;
+free = beamSearch[ownNet, #Source, 4, False] &amp; /@ test;
+gram = beamSearch[ownNet, #Source, 4, True] &amp; /@ test;
+valid[r_] := N@Mean@Boole[parseT[First@First[#]] =!= $Failed &amp; /@ r];
+same[r_] := N@Mean@MapThread[Boole[First@First[#1] === #2[<span class="s">&quot;Target&quot;</span>]] &amp;, {r, test}];
+top[r_] := N@Mean@MapThread[Boole[equivalentQ[#2[<span class="s">&quot;Tree&quot;</span>], First@First[#1]]] &amp;, {r, test}];
+any[r_] := N@Mean@MapThread[Boole[AnyTrue[First /@ #1, Function[h, equivalentQ[#2[<span class="s">&quot;Tree&quot;</span>], h]]]] &amp;, {r, test}];
+Grid[Prepend[{#1, PercentForm[valid[#2]], PercentForm[same[#2]], PercentForm[top[#2]], PercentForm[any[#2]]} &amp; @@@
+   {{<span class="s">&quot;greedy&quot;</span>, greedy}, {<span class="s">&quot;beam 4&quot;</span>, free}, {<span class="s">&quot;beam 4 + grammar&quot;</span>, gram}},
+  {<span class="s">&quot;decoding (100 test sources)&quot;</span>, <span class="s">&quot;valid prefix&quot;</span>, <span class="s">&quot;same tokens as the oracle&quot;</span>, <span class="s">&quot;top answer verified&quot;</span>, <span class="s">&quot;any in beam verified&quot;</span>}], Frame -&gt; All, Background -&gt; {None, {LightGray}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{valid[gram] == 1., any[gram] &gt;= top[gram], any[free] &gt;= top[free]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">Grid[Prepend[Table[{Row[test[[i]][<span class="s">&quot;Source&quot;</span>], <span class="s">&quot; &quot;</span>], Row[First@First[gram[[i]]], <span class="s">&quot; &quot;</span>], equivalentQ[test[[i]][<span class="s">&quot;Tree&quot;</span>], First@First[gram[[i]]]]}, {i, 6}],
+  {<span class="s">&quot;source&quot;</span>, <span class="s">&quot;top answer (beam 4 + grammar)&quot;</span>, <span class="s">&quot;verified&quot;</span>}], Frame -&gt; All, Alignment -&gt; Left, Background -&gt; {None, {LightGray}}]</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit4_build_your_own.py, §7</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§7  Decoding and checking&quot;</span>)
+show(<span class="s">&quot;need and allowed after ⨁ a, ⨁ a b&quot;</span>,
+     (need([<span class="s">&quot;&lt;s&gt;&quot;</span>, OPLUS, <span class="s">&quot;a&quot;</span>]), allowed([<span class="s">&quot;&lt;s&gt;&quot;</span>, OPLUS, <span class="s">&quot;a&quot;</span>], True), need([<span class="s">&quot;&lt;s&gt;&quot;</span>, OPLUS, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>]), allowed([<span class="s">&quot;&lt;s&gt;&quot;</span>, OPLUS, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>], True)),
+     <span class="s">&quot;1, {a, b, c, d, ⨂, ⨁}, 0, {&lt;/s&gt;}&quot;</span>)
+greedy = [beam_search(own_net, p[<span class="s">&quot;Source&quot;</span>], 1, False) for p in test]
+free = [beam_search(own_net, p[<span class="s">&quot;Source&quot;</span>], 4, False) for p in test]
+gram = [beam_search(own_net, p[<span class="s">&quot;Source&quot;</span>], 4, True) for p in test]
+
+
+def rate_of(rs, ok):
+    return sum(ok(r, p) for r, p in zip(rs, test)) / len(test)
+
+
+def valid_(r, p):
+    return parse_t(r[0][0]) is not None
+
+
+def same(r, p):
+    return r[0][0] == p[<span class="s">&quot;Target&quot;</span>]
+
+
+def top(r, p):
+    return equivalent(p[<span class="s">&quot;Tree&quot;</span>], r[0][0])
+
+
+def any_(r, p):
+    return any(equivalent(p[<span class="s">&quot;Tree&quot;</span>], h) for h, _ in r)
+
+
+print(<span class="s">&quot;    decoding (100 test sources)   valid   same as oracle   top verified   any in beam verified&quot;</span>)
+for name, rs in ((<span class="s">&quot;greedy&quot;</span>, greedy), (<span class="s">&quot;beam 4&quot;</span>, free), (<span class="s">&quot;beam 4 + grammar&quot;</span>, gram)):
+    print(<span class="s">f&quot;    {name:&lt;28} {rate_of(rs, valid_):&gt;5.0%}   {rate_of(rs, same):&gt;14.0%}   {rate_of(rs, top):&gt;12.0%}   {rate_of(rs, any_):&gt;20.0%}&quot;</span>)
+print(<span class="s">&quot;    (notebook: greedy 100/86/86/86 %, beam 4 100/84/84/94 %, beam 4 + grammar 100/87/87/97 %)&quot;</span>)
+show(<span class="s">&quot;grammar: every answer valid; any ≥ top (beam, beam + grammar)&quot;</span>,
+     (rate_of(gram, valid_) == 1.0, rate_of(gram, any_) &gt;= rate_of(gram, top), rate_of(free, any_) &gt;= rate_of(free, top)), <span class="s">&quot;True, True, True&quot;</span>)
+for p, r in list(zip(test, gram))[:6]:
+    print(<span class="s">f&quot;    {&#x27; &#x27;.join(p[&#x27;Source&#x27;]):&lt;28} → {&#x27; &#x27;.join(r[0][0]):&lt;40} {equivalent(p[&#x27;Tree&#x27;], r[0][0])}&quot;</span>)</pre></div></div><h2 id="sec-8">8. Where the net goes wrong</h2><p class="sec-link"><a href="04-build-your-own.html#where-the-net-goes-wrong">Read §8 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §8</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">byLen = GroupBy[Transpose[{Length[#Target] &amp; /@ test, MapThread[Boole[equivalentQ[#2[<span class="s">&quot;Tree&quot;</span>], First@First[#1]]] &amp;, {gram, test}]}],
+   Which[#[[1]] &lt;= 10, <span class="s">&quot;1–10&quot;</span>, #[[1]] &lt;= 20, <span class="s">&quot;11–20&quot;</span>, True, <span class="s">&quot;21–40&quot;</span>] &amp; -&gt; Last];
+byLen = KeyTake[byLen, {<span class="s">&quot;1–10&quot;</span>, <span class="s">&quot;11–20&quot;</span>, <span class="s">&quot;21–40&quot;</span>}];
+BarChart[N[Mean /@ Values[byLen]], ChartLabels -&gt; KeyValueMap[#1 &lt;&gt; <span class="s">&quot; (&quot;</span> &lt;&gt; ToString[Length[#2]] &lt;&gt; <span class="s">&quot;)&quot;</span> &amp;, byLen],
+ ChartStyle -&gt; RGBColor[0.98, 0.56, 0.17], PlotRange -&gt; {0, 1}, Frame -&gt; True, FrameLabel -&gt; {<span class="s">&quot;target length in tokens&quot;</span>, <span class="s">&quot;top answer verified&quot;</span>},
+ PlotLabel -&gt; <span class="s">&quot;Accuracy by length of the expansion&quot;</span>, ImageSize -&gt; 480, ImagePadding -&gt; {{60, 10}, {40, 30}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{Length /@ byLen, N[Mean /@ byLen]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">wrong = Select[Range[Length[test]], ! equivalentQ[test[[#]][<span class="s">&quot;Tree&quot;</span>], First@First[gram[[#]]]] &amp;];
+Grid[Prepend[Table[{Row[test[[i]][<span class="s">&quot;Source&quot;</span>], <span class="s">&quot; &quot;</span>], Row[test[[i]][<span class="s">&quot;Target&quot;</span>], <span class="s">&quot; &quot;</span>], Row[First@First[gram[[i]]], <span class="s">&quot; &quot;</span>]}, {i, Take[wrong, UpTo[6]]}],
+  {<span class="s">&quot;source&quot;</span>, <span class="s">&quot;correct expansion&quot;</span>, <span class="s">&quot;the net’s answer&quot;</span>}], Frame -&gt; All, Alignment -&gt; Left, Background -&gt; {None, {LightGray}}]</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit4_build_your_own.py, §8</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§8  Where the net goes wrong&quot;</span>)
+groups = {<span class="s">&quot;1–10&quot;</span>: [], <span class="s">&quot;11–20&quot;</span>: [], <span class="s">&quot;21–40&quot;</span>: []}
+for p, r in zip(test, gram):
+    n = len(p[<span class="s">&quot;Target&quot;</span>])
+    groups[<span class="s">&quot;1–10&quot;</span> if n &lt;= 10 else <span class="s">&quot;11–20&quot;</span> if n &lt;= 20 else <span class="s">&quot;21–40&quot;</span>].append(equivalent(p[<span class="s">&quot;Tree&quot;</span>], r[0][0]))
+for k, v in groups.items():
+    print(<span class="s">f&quot;    target {k:&gt;5} tokens: {len(v):&gt;3} sources, top answer verified {sum(v) / max(len(v), 1):.1%}&quot;</span>)
+print(<span class="s">&quot;    (notebook: 66 at 89.4 %, 31 at 87.1 %, 3 at 33.3 %)&quot;</span>)
+for p, r in [(p, r) for p, r in zip(test, gram) if not equivalent(p[<span class="s">&quot;Tree&quot;</span>], r[0][0])][:6]:
+    print(<span class="s">f&quot;    {&#x27; &#x27;.join(p[&#x27;Source&#x27;])}\n      correct: {&#x27; &#x27;.join(p[&#x27;Target&#x27;])}\n      the net: {&#x27; &#x27;.join(r[0][0])}&quot;</span>)</pre></div></div><h2 id="sec-9">9. Saving the net</h2><p class="sec-link"><a href="04-build-your-own.html#saving-the-net">Read §9 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §9</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">saveNet[ownNet, FileNameJoin[{Quiet@Check[NotebookDirectory[], Directory[]], <span class="s">&quot;unit4_build_your_own_nets.nb&quot;</span>}]];
+First@First@beamSearch[ownNet, Characters[<span class="s">&quot;(a⨁b)⨂c&quot;</span>], 4, True]</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit4_build_your_own.py, §9</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§9  Saving the net&quot;</span>)
+if not (<span class="s">&quot;--load&quot;</span> in sys.argv and os.path.exists(saved)):
+    torch.save(own_net.state_dict(), saved)
+    print(<span class="s">&quot;    saved&quot;</span>, saved)
+show(<span class="s">&quot;(a⨁b)⨂c&quot;</span>, <span class="s">&quot; &quot;</span>.join(beam_search(own_net, list(<span class="s">&quot;(a⨁b)⨂c&quot;</span>), 4, True)[0][0]), <span class="s">&quot;⨁ ⨂ a c ⨂ b c&quot;</span>)</pre></div></div><h2 id="sec-10">10. Exercises</h2><p class="sec-link"><a href="04-build-your-own.html#exercises">Read §10 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §10</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{words[parseT[{otimes, <span class="s">&quot;a&quot;</span>, otimes, oplus, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>}]],
+ {Length@words[parseT[{otimes, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, otimes, oplus, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>}]], Length@expand[parseT[{otimes, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, otimes, oplus, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>}]]},
+ -(0.82 Log[0.82] + 9 0.02 Log[0.02]),
+ With[{src = Characters[<span class="s">&quot;a⨂(b⨁c)&quot;</span>]}, {First@First@beamSearch[ownNet, src, 4, True], equivalentQ[parseT[{otimes, <span class="s">&quot;a&quot;</span>, oplus, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>}], First@First@beamSearch[ownNet, src, 4, True]]}],
+ allowed[{<span class="s">&quot;&lt;s&gt;&quot;</span>, otimes, oplus, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>}, True]}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit4_build_your_own.py, §10</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§10 Exercises&quot;</span>)
+show(<span class="s">&quot;(1) words of a⨂(b⨁c)⨂d&quot;</span>, [<span class="s">&quot;&quot;</span>.join(w) for w in words(parse_t([OTIMES, <span class="s">&quot;a&quot;</span>, OTIMES, OPLUS, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>]))], <span class="s">&quot;{abd, acd}&quot;</span>)
+t3 = parse_t([OTIMES, OPLUS, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>, OTIMES, OPLUS, <span class="s">&quot;c&quot;</span>, <span class="s">&quot;d&quot;</span>, OPLUS, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>])
+show(<span class="s">&quot;(2) words and prefix tokens of (a⨁b)⨂(c⨁d)⨂(a⨁b)&quot;</span>, (len(words(t3)), len(expand(t3))), <span class="s">&quot;8, 47&quot;</span>)
+show(<span class="s">&quot;(3) loss floor at ε = 0.2&quot;</span>, round(-(0.82 * math.log(0.82) + 9 * 0.02 * math.log(0.02)), 4), <span class="s">&quot;0.8669&quot;</span>)
+ans = beam_search(own_net, list(<span class="s">&quot;a⨂(b⨁c)&quot;</span>), 4, True)[0][0]
+show(<span class="s">&quot;(4) a⨂(b⨁c)&quot;</span>, (<span class="s">&quot; &quot;</span>.join(ans), equivalent(parse_t([OTIMES, <span class="s">&quot;a&quot;</span>, OPLUS, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;c&quot;</span>]), ans)), <span class="s">&quot;⨁ ⨂ a b ⨂ a c, True&quot;</span>)
+show(<span class="s">&quot;(5) allowed after ⨂ ⨁ a b&quot;</span>, allowed([<span class="s">&quot;&lt;s&gt;&quot;</span>, OTIMES, OPLUS, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>], True), <span class="s">&quot;{a, b, c, d, ⨂, ⨁}&quot;</span>)</pre></div></div><nav class="pn"><a href="03-transformer-code.html"><small>← Unit 3</small>Attention, part by part</a></nav></article></div>
+<footer>Part of <a href="https://github.com/lossofgenerality/monoid-algebra-nets">lossofgenerality/monoid-algebra-nets</a>. Python: <a href="https://github.com/lossofgenerality/monoid-algebra-nets/blob/main/python/units/unit4_build_your_own.py">unit4_build_your_own.py</a>.<br>© Computational Classnotes · CC BY-NC-SA 4.0</footer>
+<script>
+document.querySelectorAll('.view button').forEach(function(b){b.addEventListener('click',function(){
+ document.body.classList.remove('only-wl','only-py'); if(b.dataset.v)document.body.classList.add(b.dataset.v);
+ document.querySelectorAll('.view button').forEach(function(x){x.classList.toggle('on',x===b)})})});
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.parentNode.querySelector('pre').innerText; navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';
+ setTimeout(function(){b.textContent='Copy'},1200)})})});
+</script><script>
+(function(){var links=[].slice.call(document.querySelectorAll('.side a[href^="#"]'));
+var map=links.map(function(a){return [a,document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))]}).filter(function(p){return p[1]});
+function f(){var y=window.scrollY+80,cur=null;map.forEach(function(p){if(p[1].getBoundingClientRect().top+window.scrollY<=y)cur=p[0]});
+links.forEach(function(a){a.classList.toggle('on',a===cur)})}
+window.addEventListener('scroll',f,{passive:true});f()})();
+</script>
+</body></html>

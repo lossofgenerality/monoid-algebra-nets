@@ -1,0 +1,4 @@
+# The standalone Python twins of the four units (python/units/unit*.py)
+numpy>=2.0      # Units 1 and 3
+sympy>=1.12     # Unit 2
+torch>=2.2      # Unit 4; optional library checks in Units 1 and 3

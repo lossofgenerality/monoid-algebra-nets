@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 1 · Reading a sequence, writing a sequence — code · Computational Classnotes</title>
+<link rel="stylesheet" href="../../brand/ccn-tokens.css">
+<style>
+*{box-sizing:border-box} body{margin:0;background:var(--ccn-page);color:var(--ccn-ink);font:16px/1.55 var(--ccn-f-body)}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;max-width:920px;margin:0 auto;padding:16px 20px;border-bottom:1px solid var(--ccn-line)}
+.wm{font:700 20px/1.1 var(--ccn-f-display);letter-spacing:-.01em;white-space:nowrap;color:inherit;text-decoration:none} .wm b{color:var(--ccn-orange-ink)}
+.top a.l{color:var(--ccn-soft);font-size:14px} .top a.l:first-of-type{margin-left:auto} .top a.l.on{color:var(--ccn-orange-ink)}
+main{max-width:920px;margin:0 auto;padding:22px 20px 40px}
+h1{font:700 clamp(24px,2.4vw,28px)/1.15 var(--ccn-f-display);margin:0 0 6px} .lede{color:var(--ccn-soft);font-size:15px;margin:0 0 16px;max-width:72ch}
+footer{max-width:920px;margin:0 auto;padding:16px 20px 40px;color:var(--ccn-soft);font-size:13.5px;border-top:1px solid var(--ccn-line)} footer a{color:inherit}
+
+.top,footer{max-width:1240px}
+.doc{max-width:1240px;margin:0 auto;padding:22px 20px 40px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:4px 0 24px;font-size:13.5px;line-height:1.45}
+.side h4{font:600 12px var(--ccn-f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ccn-soft);margin:14px 0 6px}
+.side ol,.side ul{list-style:none;margin:0;padding:0}
+.side li{margin:0} .side a{display:block;padding:3px 8px;border-left:2px solid transparent;color:var(--ccn-ink);text-decoration:none}
+.side a:hover{border-left-color:var(--ccn-line)} .side a.on{border-left-color:var(--ccn-orange);color:var(--ccn-orange-ink);font-weight:600}
+.side .units a small{display:block;color:var(--ccn-soft);font-size:12px}
+article{min-width:0;max-width:820px}
+.strip{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 16px;font-size:13.5px}
+.strip .k{color:var(--ccn-soft);margin-right:4px;align-self:center}
+.strip a{color:var(--ccn-orange-ink);text-decoration:none;border:1px solid var(--ccn-line);background:var(--ccn-panel);border-radius:999px;padding:2px 11px}
+.strip a.on{background:var(--ccn-orange-tint);border-color:var(--ccn-orange)}
+article h1{font:700 clamp(26px,3vw,34px)/1.15 var(--ccn-f-display);margin:0 0 6px}
+article h2{font:700 22px/1.25 var(--ccn-f-display);margin:34px 0 10px;padding-top:6px;border-top:1px solid var(--ccn-line);scroll-margin-top:12px}
+article h3{font:600 17px/1.3 var(--ccn-f-body);margin:22px 0 8px;scroll-margin-top:12px}
+article p,article li{max-width:76ch} article a{color:var(--ccn-orange-ink)}
+article code{font:14px var(--ccn-f-mono);font-variant-ligatures:none;background:var(--ccn-code);border:1px solid var(--ccn-line);border-radius:5px;padding:0 4px}
+article table{border-collapse:collapse;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto;max-width:100%}
+article th,article td{border:1px solid var(--ccn-line);padding:5px 9px;text-align:left;vertical-align:top}
+article th{background:var(--ccn-panel)}
+article img{max-width:100%;height:auto;display:block;margin:12px auto;background:#fff;border:1px solid var(--ccn-line);border-radius:8px;padding:6px}
+article figure{margin:14px 0} article figcaption{display:none}
+article math[display=block]{display:block;overflow-x:auto;margin:10px 0;font-size:1.08em}
+article hr{border:0;border-top:1px solid var(--ccn-line);margin:28px 0 12px}
+article blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--ccn-orange);background:var(--ccn-orange-tint)}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:14px;border-top:1px solid var(--ccn-line);font-size:14px}
+.pn a{color:var(--ccn-orange-ink);text-decoration:none} .pn small{display:block;color:var(--ccn-soft)}
+.pn .nx{text-align:right;margin-left:auto}
+@media (max-width:900px){.doc{grid-template-columns:1fr;gap:8px}.side{order:2;position:static;max-height:none;border-top:1px solid var(--ccn-line);padding-top:10px}}
+@media print{.top,.side,.strip,.pn,footer{display:none}.doc{display:block}}
+
+.view{display:flex;gap:6px;align-items:center;margin:0 0 14px;font-size:13.5px} .view span{color:var(--ccn-soft);margin-right:4px}
+.view button{font:inherit;cursor:pointer;border:1px solid var(--ccn-line);background:var(--ccn-panel);color:var(--ccn-ink);border-radius:999px;padding:2px 12px}
+.view button.on{background:var(--ccn-orange-tint);border-color:var(--ccn-orange);color:var(--ccn-orange-ink)}
+.lang{margin:12px 0 4px;display:flex;align-items:baseline;gap:10px;font:600 12px var(--ccn-f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ccn-soft)}
+.lang.wl::before,.lang.py::before{content:"";width:9px;height:9px;border-radius:2px;display:inline-block}
+.lang.wl::before{background:var(--ccn-orange)} .lang.py::before{background:var(--ccn-blue)}
+.lang small{font-weight:400;text-transform:none;letter-spacing:0}
+.cell{position:relative;margin:0 0 10px}
+.cell .sub{font-size:13px;color:var(--ccn-soft);margin:6px 0 3px}
+pre{margin:0;background:var(--ccn-code);border:1px solid var(--ccn-line);border-radius:8px;padding:10px 12px;overflow-x:auto;
+ font:13px/1.5 var(--ccn-f-mono);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;tab-size:4;white-space:pre}
+pre.wl{border-left:3px solid var(--ccn-orange)} pre.py{border-left:3px solid var(--ccn-blue)}
+pre .c{color:var(--ccn-soft);font-style:italic} pre .s{color:light-dark(#177373,#5fc4c4)}
+.copy{position:absolute;top:6px;right:6px;font:12px var(--ccn-f-body);cursor:pointer;border:1px solid var(--ccn-line);background:var(--ccn-panel);
+ color:var(--ccn-soft);border-radius:6px;padding:1px 8px;opacity:.75} .copy:hover{opacity:1}
+.sec-link{font-size:13.5px;margin:-4px 0 6px} .sec-link a{color:var(--ccn-orange-ink)}
+body.only-wl .py-part,body.only-py .wl-part{display:none}
+.note{background:var(--ccn-panel);border:1px solid var(--ccn-line);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+</style></head><body>
+<div class="top"><a class="wm" href="../../docs/units/index.html">Tensor<b>Nets</b></a><a class="l" href="../../docs/units/index.html">Units</a><a class="l on" href="../../docs/units/code.html">Code</a><a class="l" href="../../search.html">Search</a><a class="l" href="../../docs/glossary.html">Glossary</a><a class="l" href="../../docs/net-diagrams.html">Net diagrams</a><a class="l" href="../../docs/design.html">Design</a></div>
+<div class="doc"><aside class="side"><h4>On this page</h4><ul><li><a href="#sec-1">1. Toolkit</a></li><li><a href="#sec-2">2. The idea: read everything, then write</a></li><li><a href="#sec-3">3. The LSTM cell</a></li><li><a href="#sec-4">4. A deep encoder and its thought vector</a></li><li><a href="#sec-5">5. The decoder</a></li><li><a href="#sec-6">6. Reversing the source</a></li><li><a href="#sec-7">7. The training recipe</a></li><li><a href="#sec-8">8. Beam search</a></li><li><a href="#sec-9">9. How big is the paper’s model?</a></li><li><a href="#sec-10">10. Exercises</a></li></ul><h4>Units</h4><ol class="units"><li><a class="on" href="01-seq2seq-code.html">Unit 1<small>Reading a sequence, writing a sequence</small></a></li><li><a href="02-symbolic-data-code.html">Unit 2<small>Mathematics as data</small></a></li><li><a href="03-transformer-code.html">Unit 3<small>Attention, part by part</small></a></li><li><a href="04-build-your-own-code.html">Unit 4<small>Building our own net</small></a></li></ol></aside><article><nav class="strip"><span class="k">Unit 1 of 4</span><a href="01-seq2seq.html">Write-up</a><a class="on" href="01-seq2seq-code.html">Code: Wolfram + Python</a><a href="01-seq2seq.pdf">PDF</a><a href="../../unit1_seq2seq.nb" download>Notebook</a><a href="../../python/units/unit1_seq2seq.py" download>Python script</a><a href="https://lossofgenerality.github.io/ccn-nets/editor/net-diagram-editor.html?example=seq2seq">Net diagram</a></nav><h1>Unit 1 · Reading a sequence, writing a sequence — the code</h1><p class="lede">Every Input cell of the notebook <code>unit1_seq2seq.nb</code>, and its standalone Python twin <code>python/units/unit1_seq2seq.py</code>, section by section. The section numbers are the write-up’s. Use <b>Show</b> to read one language at a time, and <b>Copy</b> to take a cell.</p><div class="note"><b>Python.</b> The Python twin of the notebook unit1_seq2seq.nb, section by section. Needs NumPy. PyTorch is optional: where the notebook checks our arrays against Wolfram&#x27;s own LongShortTermMemoryLayer, this script checks them against torch.nn.LSTM, and skips those checks if PyTorch is missing. Run it with <code>python3 python/units/unit1_seq2seq.py</code>.</div><div class="view"><span>Show</span><button type="button" class="on" data-v="">Both</button><button type="button" data-v="only-wl">Wolfram</button><button type="button" data-v="only-py">Python</button></div><h2 id="sec-1">1. Toolkit</h2><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §1</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">σ[x_] := 1/(1 + Exp[-x]);
+gates = Flatten@Table[g &lt;&gt; <span class="s">&quot;Gate&quot;</span> &lt;&gt; p, {g, {<span class="s">&quot;Input&quot;</span>, <span class="s">&quot;Forget&quot;</span>, <span class="s">&quot;Output&quot;</span>, <span class="s">&quot;Memory&quot;</span>}}, {p, {<span class="s">&quot;InputWeights&quot;</span>, <span class="s">&quot;StateWeights&quot;</span>, <span class="s">&quot;Biases&quot;</span>}}];
+weightsOf[lstm_] := AssociationMap[Normal@NetExtract[lstm, #] &amp;, gates];      <span class="c">(* the arrays inside a LongShortTermMemoryLayer *)</span>
+lstmStep[w_Association][{h_, c_}, x_] := Module[{i, f, o, g, c1},
+   i = σ[w[<span class="s">&quot;InputGateInputWeights&quot;</span>] . x + w[<span class="s">&quot;InputGateStateWeights&quot;</span>] . h + w[<span class="s">&quot;InputGateBiases&quot;</span>]];
+   f = σ[w[<span class="s">&quot;ForgetGateInputWeights&quot;</span>] . x + w[<span class="s">&quot;ForgetGateStateWeights&quot;</span>] . h + w[<span class="s">&quot;ForgetGateBiases&quot;</span>]];
+   o = σ[w[<span class="s">&quot;OutputGateInputWeights&quot;</span>] . x + w[<span class="s">&quot;OutputGateStateWeights&quot;</span>] . h + w[<span class="s">&quot;OutputGateBiases&quot;</span>]];
+   g = Tanh[w[<span class="s">&quot;MemoryGateInputWeights&quot;</span>] . x + w[<span class="s">&quot;MemoryGateStateWeights&quot;</span>] . h + w[<span class="s">&quot;MemoryGateBiases&quot;</span>]];
+   c1 = f c + i g;
+   {o Tanh[c1], c1}];
+lstmRun[w_Association, xs_List, init_List] := Rest@FoldList[lstmStep[w], init, xs];   <span class="c">(* the list of {h, c} after each step *)</span>
+zeroState[n_Integer] := {ConstantArray[0., n], ConstantArray[0., n]};
+deepRun[ws_List, xs_List] := Module[{seq = xs, finals = {}, run},
+   Do[run = lstmRun[w, seq, zeroState[Length[w[<span class="s">&quot;InputGateBiases&quot;</span>]]]]; seq = run[[All, 1]]; AppendTo[finals, Last[run]], {w, ws}];
+   &lt;|<span class="s">&quot;Outputs&quot;</span> -&gt; seq, <span class="s">&quot;FinalStates&quot;</span> -&gt; finals|&gt;];
+decodeStep[ws_List, wOut_, bOut_][states_List, x0_] := Module[{x = x0, new = {}, st},
+   Do[st = lstmStep[ws[[k]]][states[[k]], x]; AppendTo[new, st]; x = st[[1]], {k, Length[ws]}];
+   &lt;|<span class="s">&quot;Probabilities&quot;</span> -&gt; Exp[#]/Total[Exp[#]] &amp;[wOut . x + bOut], <span class="s">&quot;States&quot;</span> -&gt; new|&gt;];
+withStates[lstm_] := NetGraph[{lstm}, {NetPort[<span class="s">&quot;Input&quot;</span>] -&gt; 1, NetPort[<span class="s">&quot;h0&quot;</span>] -&gt; NetPort[1, <span class="s">&quot;State&quot;</span>],
+    NetPort[<span class="s">&quot;c0&quot;</span>] -&gt; NetPort[1, <span class="s">&quot;CellState&quot;</span>], NetPort[1, <span class="s">&quot;Output&quot;</span>] -&gt; NetPort[<span class="s">&quot;Output&quot;</span>], NetPort[1, <span class="s">&quot;CellState&quot;</span>] -&gt; NetPort[<span class="s">&quot;CFinal&quot;</span>]}];
+uniformInit[net_NetChain] := Module[{n, u = UniformDistribution[{-0.08, 0.08}]},
+   n = NetInitialize[net, All, Method -&gt; {<span class="s">&quot;Random&quot;</span>, <span class="s">&quot;Weights&quot;</span> -&gt; u, <span class="s">&quot;Biases&quot;</span> -&gt; u}];
+   Fold[NetReplacePart[#1, {#2, <span class="s">&quot;ForgetGateBiases&quot;</span>} -&gt; RandomVariate[u, Length@Normal@NetExtract[#1, {#2, <span class="s">&quot;ForgetGateBiases&quot;</span>}]]] &amp;,
+    n, Flatten@Position[Normal[n], _LongShortTermMemoryLayer, {1}, Heads -&gt; False]]];
+clipNorm[g_List, s_ : 5] := With[{n = Norm[Flatten[g]]}, If[n &gt; s, g s/n, g]];
+cosine[a_, b_] := Flatten[a] . Flatten[b]/(Norm[Flatten[a]] Norm[Flatten[b]]);
+rate[epoch_?NumericQ] := If[epoch &lt; 5, 0.7, 0.7*0.5^(Floor[(epoch - 5)/0.5] + 1)];
+beam[logP_, start_, eos_, width_Integer, maxLen_Integer] := Module[{beams = {{{start}, 0.}}, done = {}, cands},
+   Do[cands = Flatten[Table[KeyValueMap[{Append[b[[1]], #1], b[[2]] + #2} &amp;, logP[b[[1]]]], {b, beams}], 1];
+    cands = TakeLargestBy[cands, Last, UpTo[width]];
+    done = Join[done, Select[cands, Last[First[#]] === eos &amp;]];
+    beams = Select[cands, Last[First[#]] =!= eos &amp;];
+    If[beams === {}, Break[]], {maxLen}];
+   SortBy[If[done === {}, beams, done], -Last[#] &amp;]];
+lstmParams[nIn_Integer, n_Integer] := 4 (n nIn + n n + n);
+SeedRandom[2014];</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit1_seq2seq.py, §1</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">import math
+import numpy as np
+
+try:
+    import torch
+except ImportError:          <span class="c"># the library checks are skipped without PyTorch</span>
+    torch = None
+
+rng = np.random.default_rng(2014)
+
+
+def plain(v):
+    <span class="c">&quot;&quot;&quot;NumPy values as plain Python values, so they print cleanly.&quot;&quot;&quot;</span>
+    if isinstance(v, np.ndarray):
+        return plain(v.tolist())
+    if isinstance(v, (list, tuple)):
+        return type(v)(plain(x) for x in v)
+    if isinstance(v, np.generic):
+        return v.item()
+    return v
+
+
+def show(label, value, notebook=None):
+    print(<span class="s">f&quot;  {label}: {plain(value)}&quot;</span> + (<span class="s">f&quot;   (notebook: {notebook})&quot;</span> if notebook is not None else <span class="s">&quot;&quot;</span>))
+
+<span class="c"># An LSTM&#x27;s weights as a dict of twelve arrays, named as in Wolfram&#x27;s layer:</span>
+<span class="c"># gate g in {Input, Forget, Output, Memory}, part p in {InputWeights, StateWeights, Biases}.</span>
+GATES = [<span class="s">&quot;Input&quot;</span>, <span class="s">&quot;Forget&quot;</span>, <span class="s">&quot;Output&quot;</span>, <span class="s">&quot;Memory&quot;</span>]
+
+
+def sigma(x):
+    return 1.0 / (1.0 + np.exp(-x))
+
+
+def lstm_step(w, state, x):
+    <span class="c">&quot;&quot;&quot;One LSTM step from its four gate equations (§3). state = (h, c).&quot;&quot;&quot;</span>
+    h, c = state
+    pre = {g: w[g + <span class="s">&quot;GateInputWeights&quot;</span>] @ x + w[g + <span class="s">&quot;GateStateWeights&quot;</span>] @ h + w[g + <span class="s">&quot;GateBiases&quot;</span>] for g in GATES}
+    i, f, o = sigma(pre[<span class="s">&quot;Input&quot;</span>]), sigma(pre[<span class="s">&quot;Forget&quot;</span>]), sigma(pre[<span class="s">&quot;Output&quot;</span>])
+    g = np.tanh(pre[<span class="s">&quot;Memory&quot;</span>])
+    c1 = f * c + i * g
+    return o * np.tanh(c1), c1
+
+
+def lstm_run(w, xs, init):
+    <span class="c">&quot;&quot;&quot;The list of (h, c) after each step.&quot;&quot;&quot;</span>
+    out, st = [], init
+    for x in xs:
+        st = lstm_step(w, st, x)
+        out.append(st)
+    return out
+
+
+def zero_state(n):
+    return np.zeros(n), np.zeros(n)
+
+
+def deep_run(ws, xs):
+    <span class="c">&quot;&quot;&quot;A stack of LSTMs (§4): layer k reads the hidden states of layer k − 1.&quot;&quot;&quot;</span>
+    seq, finals = list(xs), []
+    for w in ws:
+        run = lstm_run(w, seq, zero_state(len(w[<span class="s">&quot;InputGateBiases&quot;</span>])))
+        seq = [h for h, _ in run]
+        finals.append(run[-1])
+    return {<span class="s">&quot;Outputs&quot;</span>: np.array(seq), <span class="s">&quot;FinalStates&quot;</span>: finals}
+
+
+def softmax(z):
+    e = np.exp(z - np.max(z))
+    return e / e.sum()
+
+
+def decode_step(ws, w_out, b_out, states, x0):
+    <span class="c">&quot;&quot;&quot;One decoder step (§5): every layer advances once, then a softmax over the vocabulary.&quot;&quot;&quot;</span>
+    x, new = x0, []
+    for w, st in zip(ws, states):
+        st = lstm_step(w, st, x)
+        new.append(st)
+        x = st[0]
+    return {<span class="s">&quot;Probabilities&quot;</span>: softmax(w_out @ x + b_out), <span class="s">&quot;States&quot;</span>: new}
+
+
+def random_lstm(n_in, n, scale=0.5):
+    w = {}
+    for g in GATES:
+        w[g + <span class="s">&quot;GateInputWeights&quot;</span>] = rng.uniform(-scale, scale, (n, n_in))
+        w[g + <span class="s">&quot;GateStateWeights&quot;</span>] = rng.uniform(-scale, scale, (n, n))
+        w[g + <span class="s">&quot;GateBiases&quot;</span>] = rng.uniform(-scale, scale, n)
+    return w
+
+
+def torch_lstm_from(w):
+    <span class="c">&quot;&quot;&quot;A torch.nn.LSTM holding the same twelve arrays. Torch stacks the gates in the order i, f, g, o
+    (Wolfram: i, f, o, g) and has two bias vectors, which it adds; we put ours in one and zeros in the other.&quot;&quot;&quot;</span>
+    n, n_in = w[<span class="s">&quot;InputGateInputWeights&quot;</span>].shape
+    order = [<span class="s">&quot;Input&quot;</span>, <span class="s">&quot;Forget&quot;</span>, <span class="s">&quot;Memory&quot;</span>, <span class="s">&quot;Output&quot;</span>]
+    m = torch.nn.LSTM(n_in, n, dtype=torch.float64)
+    with torch.no_grad():
+        m.weight_ih_l0.copy_(torch.tensor(np.concatenate([w[g + <span class="s">&quot;GateInputWeights&quot;</span>] for g in order])))
+        m.weight_hh_l0.copy_(torch.tensor(np.concatenate([w[g + <span class="s">&quot;GateStateWeights&quot;</span>] for g in order])))
+        m.bias_ih_l0.copy_(torch.tensor(np.concatenate([w[g + <span class="s">&quot;GateBiases&quot;</span>] for g in order])))
+        m.bias_hh_l0.zero_()
+    return m
+
+
+def uniform_init(n_in, n, a=0.08):
+    <span class="c">&quot;&quot;&quot;The paper&#x27;s start: every parameter, forget-gate biases included, uniform in [−0.08, 0.08] (§7).&quot;&quot;&quot;</span>
+    return {g + p: rng.uniform(-a, a, shape) for g in GATES
+            for p, shape in ((<span class="s">&quot;GateInputWeights&quot;</span>, (n, n_in)), (<span class="s">&quot;GateStateWeights&quot;</span>, (n, n)), (<span class="s">&quot;GateBiases&quot;</span>, (n,)))}
+
+
+def clip_norm(g, s=5.0):
+    n = np.linalg.norm(np.ravel(g))
+    return g * s / n if n &gt; s else g
+
+
+def cosine(a, b):
+    a, b = np.ravel(a), np.ravel(b)
+    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+
+def rate(epoch):
+    return 0.7 if epoch &lt; 5 else 0.7 * 0.5 ** (math.floor((epoch - 5) / 0.5) + 1)
+
+
+def beam(log_p, start, eos, width, max_len):
+    <span class="c">&quot;&quot;&quot;Beam search (§8). log_p(prefix) returns {next token: log probability}.&quot;&quot;&quot;</span>
+    beams, done = [([start], 0.0)], []
+    for _ in range(max_len):
+        cands = [(b + [t], s + lp) for b, s in beams for t, lp in log_p(b).items()]
+        cands = sorted(cands, key=lambda c: -c[1])[:width]
+        done += [c for c in cands if c[0][-1] == eos]
+        beams = [c for c in cands if c[0][-1] != eos]
+        if not beams:
+            break
+    return sorted(done or beams, key=lambda c: -c[1])
+
+
+def lstm_params(n_in, n):
+    return 4 * (n * n_in + n * n + n)
+
+
+def lags(T, reversed_=False):
+    <span class="c">&quot;&quot;&quot;Distance between source word i and target word i (§6).&quot;&quot;&quot;</span>
+    return [(T + i) - ((T + 1 - i) if reversed_ else i) for i in range(1, T + 1)]</pre></div></div><h2 id="sec-2">2. The idea: read everything, then write</h2><p class="sec-link"><a href="01-seq2seq.html#read-everything-then-write">Read §2 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §2</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">box[x_, lab_, col_] := {EdgeForm[GrayLevel[0.4]], col, Rectangle[{x, 0}, {x + 1.4, 1}], Black, Text[Style[lab, 11], {x + 0.7, 0.5}]};
+Graphics[{Arrowheads[0.018],
+  Table[{box[2 i, <span class="s">&quot;LSTM&quot;</span>, RGBColor[0.86, 0.91, 1]], Text[Style[{<span class="s">&quot;c&quot;</span>, <span class="s">&quot;b&quot;</span>, <span class="s">&quot;a&quot;</span>}[[i + 1]], 14, Italic], {2 i + 0.7, -0.75}],
+     Arrow[{{2 i + 0.7, -0.5}, {2 i + 0.7, 0}}]}, {i, 0, 2}],
+  Table[Arrow[{{2 i + 1.4, 0.5}, {2 i + 2, 0.5}}], {i, 0, 1}], Arrow[{{5.4, 0.5}, {6.35, 0.5}}],
+  {RGBColor[0.98, 0.56, 0.17], Disk[{6.7, 0.5}, 0.35]}, Text[Style[<span class="s">&quot;v&quot;</span>, Bold, 14, White], {6.7, 0.5}], Arrow[{{7.05, 0.5}, {8, 0.5}}],
+  Table[{box[8 + 2 i, <span class="s">&quot;LSTM&quot;</span>, RGBColor[1, 0.93, 0.85]], Text[Style[{<span class="s">&quot;α&quot;</span>, <span class="s">&quot;β&quot;</span>, <span class="s">&quot;γ&quot;</span>, <span class="s">&quot;&lt;EOS&gt;&quot;</span>}[[i + 1]], 14, Italic], {8.7 + 2 i, 1.75}],
+     Arrow[{{8.7 + 2 i, 1}, {8.7 + 2 i, 1.5}}], Text[Style[{<span class="s">&quot;&lt;s&gt;&quot;</span>, <span class="s">&quot;α&quot;</span>, <span class="s">&quot;β&quot;</span>, <span class="s">&quot;γ&quot;</span>}[[i + 1]], 12, Italic, GrayLevel[0.35]], {8.7 + 2 i, -0.75}],
+     Arrow[{{8.7 + 2 i, -0.5}, {8.7 + 2 i, 0}}]}, {i, 0, 3}],
+  Table[Arrow[{{9.4 + 2 i, 0.5}, {10 + 2 i, 0.5}}], {i, 0, 2}],
+  Text[Style[<span class="s">&quot;encoder: reads c b a (the source a b c, reversed)&quot;</span>, 11], {2.7, 2.35}],
+  Text[Style[<span class="s">&quot;decoder: writes α β γ, feeding each word back in&quot;</span>, 11], {11.7, 2.35}],
+  Text[Style[<span class="s">&quot;thought vector&quot;</span>, 10], {6.7, -0.75}]}, ImageSize -&gt; 680, PlotRange -&gt; {{-1.2, 16.6}, {-1.1, 2.6}}]</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit1_seq2seq.py, §2</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§2  The encoder–decoder (Fig. 1 is a drawing; nothing to compute)&quot;</span>)</pre></div></div><h2 id="sec-3">3. The LSTM cell</h2><p class="sec-link"><a href="01-seq2seq.html#the-lstm-cell">Read §3 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §3</small></div><div class="cell"><div class="sub">3.1 Worked by hand: one step of a one-cell LSTM</div><button class="copy" type="button">Copy</button><pre class="wl">w1 = AssociationMap[If[StringEndsQ[#, <span class="s">&quot;Biases&quot;</span>], {0.}, {{0.5}}] &amp;, gates];
+lstmStep[w1][{{0.}, {0.}}, {1.}]</pre></div><div class="cell"><div class="sub">3.2 The same cell as Wolfram’s layer</div><button class="copy" type="button">Copy</button><pre class="wl">layer = NetInitialize@LongShortTermMemoryLayer[6, <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, 4}];
+xs = RandomReal[{-1, 1}, {7, 4}];
+Max@Abs[lstmRun[weightsOf[layer], xs, zeroState[6]][[All, 1]] - layer[xs]] &lt; 10^-5</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">h0 = RandomReal[{-1, 1}, 6]; c0 = RandomReal[{-1, 1}, 6];
+out = withStates[layer][&lt;|<span class="s">&quot;Input&quot;</span> -&gt; xs, <span class="s">&quot;h0&quot;</span> -&gt; h0, <span class="s">&quot;c0&quot;</span> -&gt; c0|&gt;];
+Max@Abs[lstmRun[weightsOf[layer], xs, {h0, c0}][[All, 1]] - out[<span class="s">&quot;Output&quot;</span>]] &lt; 10^-5 &amp;&amp;
+ Max@Abs[Last[lstmRun[weightsOf[layer], xs, {h0, c0}]][[2]] - out[<span class="s">&quot;CFinal&quot;</span>]] &lt; 10^-5</pre></div><div class="cell"><div class="sub">3.3 The forget gate sets how long memory lasts</div><button class="copy" type="button">Copy</button><pre class="wl">pulseCell[bf_] := &lt;|<span class="s">&quot;InputGateInputWeights&quot;</span> -&gt; {{5.}}, <span class="s">&quot;InputGateStateWeights&quot;</span> -&gt; {{0.}}, <span class="s">&quot;InputGateBiases&quot;</span> -&gt; {-2.},
+   <span class="s">&quot;ForgetGateInputWeights&quot;</span> -&gt; {{0.}}, <span class="s">&quot;ForgetGateStateWeights&quot;</span> -&gt; {{0.}}, <span class="s">&quot;ForgetGateBiases&quot;</span> -&gt; {bf},
+   <span class="s">&quot;OutputGateInputWeights&quot;</span> -&gt; {{0.}}, <span class="s">&quot;OutputGateStateWeights&quot;</span> -&gt; {{0.}}, <span class="s">&quot;OutputGateBiases&quot;</span> -&gt; {5.},
+   <span class="s">&quot;MemoryGateInputWeights&quot;</span> -&gt; {{2.}}, <span class="s">&quot;MemoryGateStateWeights&quot;</span> -&gt; {{0.}}, <span class="s">&quot;MemoryGateBiases&quot;</span> -&gt; {0.}|&gt;;
+pulse = Prepend[ConstantArray[{0.}, 24], {1.}];
+ListLinePlot[Table[lstmRun[pulseCell[bf], pulse, zeroState[1]][[All, 2, 1]], {bf, {3., 0., -3.}}],
+ PlotLegends -&gt; {<span class="s">&quot;forget bias 3 (f = 0.95)&quot;</span>, <span class="s">&quot;forget bias 0 (f = 0.5)&quot;</span>, <span class="s">&quot;forget bias −3 (f = 0.05)&quot;</span>},
+ PlotStyle -&gt; {RGBColor[0.98, 0.56, 0.17], GrayLevel[0.4], RGBColor[0.18, 0.36, 0.78]}, PlotMarkers -&gt; Automatic,
+ Frame -&gt; True, FrameLabel -&gt; {<span class="s">&quot;step&quot;</span>, <span class="s">&quot;memory c&quot;</span>}, PlotLabel -&gt; <span class="s">&quot;One pulse, three forget gates&quot;</span>, ImageSize -&gt; 480,
+ ImagePadding -&gt; {{50, 10}, {40, 30}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">With[{c = lstmRun[pulseCell[3.], pulse, zeroState[1]][[All, 2, 1]]}, Abs[c[[3]]/c[[2]] - σ[3.]] &lt; 10^-12]</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit1_seq2seq.py, §3</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§3  The LSTM cell&quot;</span>)
+w1 = {g + p: (np.zeros(1) if p == <span class="s">&quot;GateBiases&quot;</span> else np.full((1, 1), 0.5))
+      for g in GATES for p in (<span class="s">&quot;GateInputWeights&quot;</span>, <span class="s">&quot;GateStateWeights&quot;</span>, <span class="s">&quot;GateBiases&quot;</span>)}
+h1, c1 = lstm_step(w1, zero_state(1), np.array([1.0]))
+show(<span class="s">&quot;one step by hand (h′, c′)&quot;</span>, (round(h1[0], 5), round(c1[0], 5)), <span class="s">&quot;0.17427, 0.28765&quot;</span>)
+
+layer = random_lstm(4, 6)
+xs = rng.uniform(-1, 1, (7, 4))
+h0, c0 = rng.uniform(-1, 1, 6), rng.uniform(-1, 1, 6)
+if torch is not None:
+    tl = torch_lstm_from(layer)
+    with torch.no_grad():
+        out_zero, _ = tl(torch.tensor(xs))
+        out_given, (_, c_fin) = tl(torch.tensor(xs), (torch.tensor(h0)[None], torch.tensor(c0)[None]))
+    ours_zero = np.array([h for h, _ in lstm_run(layer, xs, zero_state(6))])
+    run_given = lstm_run(layer, xs, (h0, c0))
+    ok0 = np.max(np.abs(ours_zero - out_zero.numpy())) &lt; 1e-10
+    ok1 = (np.max(np.abs(np.array([h for h, _ in run_given]) - out_given.numpy())) &lt; 1e-10
+           and np.max(np.abs(run_given[-1][1] - c_fin.numpy()[0])) &lt; 1e-10)
+    show(<span class="s">&quot;arrays = library LSTM, zero start / given start&quot;</span>, (ok0, ok1), <span class="s">&quot;True, True&quot;</span>)
+else:
+    print(<span class="s">&quot;  (PyTorch not installed: library comparison skipped)&quot;</span>)
+
+
+def pulse_cell(bf):
+    z = np.zeros((1, 1))
+    return {<span class="s">&quot;InputGateInputWeights&quot;</span>: np.full((1, 1), 5.0), <span class="s">&quot;InputGateStateWeights&quot;</span>: z, <span class="s">&quot;InputGateBiases&quot;</span>: np.array([-2.0]),
+            <span class="s">&quot;ForgetGateInputWeights&quot;</span>: z, <span class="s">&quot;ForgetGateStateWeights&quot;</span>: z, <span class="s">&quot;ForgetGateBiases&quot;</span>: np.array([bf]),
+            <span class="s">&quot;OutputGateInputWeights&quot;</span>: z, <span class="s">&quot;OutputGateStateWeights&quot;</span>: z, <span class="s">&quot;OutputGateBiases&quot;</span>: np.array([5.0]),
+            <span class="s">&quot;MemoryGateInputWeights&quot;</span>: np.full((1, 1), 2.0), <span class="s">&quot;MemoryGateStateWeights&quot;</span>: z, <span class="s">&quot;MemoryGateBiases&quot;</span>: np.array([0.0])}
+
+
+pulse = [np.array([1.0])] + [np.array([0.0])] * 24
+for bf in (3.0, 0.0, -3.0):
+    mem = [c[0] for _, c in lstm_run(pulse_cell(bf), pulse, zero_state(1))]
+    show(<span class="s">f&quot;forget bias {bf:+.0f}: memory after 25 steps / after the pulse&quot;</span>, float(<span class="s">&quot;%.3g&quot;</span> % (mem[-1] / mem[0])))
+mem = [c[0] for _, c in lstm_run(pulse_cell(3.0), pulse, zero_state(1))]
+show(<span class="s">&quot;ratio of successive memories = σ(3)&quot;</span>, abs(mem[2] / mem[1] - sigma(3.0)) &lt; 1e-12, <span class="s">&quot;True (0.9526)&quot;</span>)</pre></div></div><h2 id="sec-4">4. A deep encoder and its thought vector</h2><p class="sec-link"><a href="01-seq2seq.html#a-deep-encoder-and-its-thought-vector">Read §4 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §4</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">chain = NetInitialize@NetChain[{LongShortTermMemoryLayer[5], LongShortTermMemoryLayer[5], LongShortTermMemoryLayer[5]}, <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, 3}];
+src = RandomReal[{-1, 1}, {6, 3}];
+enc = deepRun[weightsOf /@ Table[NetExtract[chain, k], {k, 3}], src];
+{Max@Abs[enc[<span class="s">&quot;Outputs&quot;</span>] - chain[src]] &lt; 10^-5, Length@Flatten[enc[<span class="s">&quot;FinalStates&quot;</span>]], 2*4*1000}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit1_seq2seq.py, §4</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§4  A deep encoder&quot;</span>)
+stack = [random_lstm(3, 5), random_lstm(5, 5), random_lstm(5, 5)]
+src = rng.uniform(-1, 1, (6, 3))
+enc = deep_run(stack, src)
+if torch is not None:
+    with torch.no_grad():
+        y = torch.tensor(src)
+        for w in stack:
+            y, _ = torch_lstm_from(w)(y)
+    show(<span class="s">&quot;3-layer stack = library stack&quot;</span>, np.max(np.abs(enc[<span class="s">&quot;Outputs&quot;</span>] - y.numpy())) &lt; 1e-10, <span class="s">&quot;True&quot;</span>)
+show(<span class="s">&quot;thought vector sizes (ours, paper)&quot;</span>, (sum(len(h) + len(c) for h, c in enc[<span class="s">&quot;FinalStates&quot;</span>]), 2 * 4 * 1000), <span class="s">&quot;30, 8000&quot;</span>)</pre></div></div><h2 id="sec-5">5. The decoder</h2><p class="sec-link"><a href="01-seq2seq.html#the-decoder">Read §5 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §5</small></div><div class="cell"><div class="sub">5.1 Worked by hand: a softmax</div><button class="copy" type="button">Copy</button><pre class="wl">{Exp[#]/Total[Exp[#]] &amp;[{2., 1., 0.}], Exp[#]/Total[Exp[#]] &amp;[{2., 1., 0.} + 10]}</pre></div><div class="cell"><div class="sub">5.2 One decoder step, started from the thought vector</div><button class="copy" type="button">Copy</button><pre class="wl">encNet = NetInitialize@NetChain[{LongShortTermMemoryLayer[4], LongShortTermMemoryLayer[4]}, <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, 3}];
+decNet = NetInitialize@NetChain[{LongShortTermMemoryLayer[4], LongShortTermMemoryLayer[4]}, <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, 3}];
+thought = deepRun[weightsOf /@ {NetExtract[encNet, 1], NetExtract[encNet, 2]}, RandomReal[{-1, 1}, {5, 3}]][<span class="s">&quot;FinalStates&quot;</span>];
+emb = RandomReal[{-1, 1}, 3];
+step = decodeStep[weightsOf /@ {NetExtract[decNet, 1], NetExtract[decNet, 2]}, RandomReal[{-0.5, 0.5}, {10, 4}], RandomReal[{-0.1, 0.1}, 10]][thought, emb];
+{Min[step[<span class="s">&quot;Probabilities&quot;</span>]] &gt; 0, Abs[Total[step[<span class="s">&quot;Probabilities&quot;</span>]] - 1] &lt; 10^-12,
+ Max@Abs[step[<span class="s">&quot;States&quot;</span>][[1, 1]] - withStates[NetExtract[decNet, 1]][&lt;|<span class="s">&quot;Input&quot;</span> -&gt; {emb}, <span class="s">&quot;h0&quot;</span> -&gt; thought[[1, 1]], <span class="s">&quot;c0&quot;</span> -&gt; thought[[1, 2]]|&gt;][<span class="s">&quot;Output&quot;</span>][[1]]] &lt; 10^-5}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit1_seq2seq.py, §5</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§5  The decoder&quot;</span>)
+show(<span class="s">&quot;softmax(2, 1, 0)&quot;</span>, np.round(softmax(np.array([2.0, 1.0, 0.0])), 3), <span class="s">&quot;0.665, 0.245, 0.090&quot;</span>)
+show(<span class="s">&quot;unchanged after adding 10&quot;</span>, np.allclose(softmax(np.array([12.0, 11.0, 10.0])), softmax(np.array([2.0, 1.0, 0.0]))), <span class="s">&quot;True&quot;</span>)
+enc_ws = [random_lstm(3, 4), random_lstm(4, 4)]
+dec_ws = [random_lstm(3, 4), random_lstm(4, 4)]
+thought = deep_run(enc_ws, rng.uniform(-1, 1, (5, 3)))[<span class="s">&quot;FinalStates&quot;</span>]
+emb = rng.uniform(-1, 1, 3)
+step = decode_step(dec_ws, rng.uniform(-0.5, 0.5, (10, 4)), rng.uniform(-0.1, 0.1, 10), thought, emb)
+p = step[<span class="s">&quot;Probabilities&quot;</span>]
+checks = [bool(p.min() &gt; 0), abs(p.sum() - 1) &lt; 1e-12]
+if torch is not None:
+    with torch.no_grad():
+        o, _ = torch_lstm_from(dec_ws[0])(torch.tensor(emb)[None], (torch.tensor(thought[0][0])[None], torch.tensor(thought[0][1])[None]))
+    checks.append(np.max(np.abs(step[<span class="s">&quot;States&quot;</span>][0][0] - o.numpy()[0])) &lt; 1e-10)
+show(<span class="s">&quot;decoder step: positive, sums to 1, layer 1 = library&quot;</span>, tuple(checks), <span class="s">&quot;True, True, True&quot;</span>)</pre></div></div><h2 id="sec-6">6. Reversing the source</h2><p class="sec-link"><a href="01-seq2seq.html#reversing-the-source">Read §6 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §6</small></div><div class="cell"><div class="sub">6.1 Worked by hand: T = 3</div><button class="copy" type="button">Copy</button><pre class="wl">lags[T_Integer, reversed_ : False] := Table[(T + i) - If[reversed, T + 1 - i, i], {i, T}];
+{lags[3], lags[3, True]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">BarChart[Transpose[{lags[8], lags[8, True]}], ChartStyle -&gt; {GrayLevel[0.6], RGBColor[0.98, 0.56, 0.17]},
+ ChartLegends -&gt; {<span class="s">&quot;forward&quot;</span>, <span class="s">&quot;reversed&quot;</span>}, ChartLabels -&gt; {Range[8], None}, Frame -&gt; True, FrameLabel -&gt; {<span class="s">&quot;aligned pair i&quot;</span>, <span class="s">&quot;distance in steps&quot;</span>},
+ PlotLabel -&gt; <span class="s">&quot;Distance between source word i and target word i, T = 8&quot;</span>, ImageSize -&gt; 480, ImagePadding -&gt; {{50, 10}, {40, 30}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{Mean[lags[8]], Mean[lags[8, True]], Min[lags[8]], Min[lags[8, True]]}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit1_seq2seq.py, §6</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§6  Reversing the source&quot;</span>)
+show(<span class="s">&quot;T = 3 forward / reversed&quot;</span>, (lags(3), lags(3, True)), <span class="s">&quot;{3, 3, 3} / {1, 3, 5}&quot;</span>)
+show(<span class="s">&quot;T = 8 means; shortest&quot;</span>, (np.mean(lags(8)), np.mean(lags(8, True)), min(lags(8)), min(lags(8, True))), <span class="s">&quot;8, 8; 8, 1&quot;</span>)</pre></div></div><h2 id="sec-7">7. The training recipe</h2><p class="sec-link"><a href="01-seq2seq.html#the-training-recipe">Read §7 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §7</small></div><div class="cell"><div class="sub">7.1 Starting weights, and a Wolfram detail</div><button class="copy" type="button">Copy</button><pre class="wl">plain = NetInitialize[NetChain[{LongShortTermMemoryLayer[20]}, <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, 10}], All,
+   Method -&gt; {<span class="s">&quot;Random&quot;</span>, <span class="s">&quot;Weights&quot;</span> -&gt; UniformDistribution[{-0.08, 0.08}], <span class="s">&quot;Biases&quot;</span> -&gt; UniformDistribution[{-0.08, 0.08}]}];
+paper = uniformInit[NetChain[{LongShortTermMemoryLayer[20], LongShortTermMemoryLayer[20]}, <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, 10}]];
+{Union@Flatten@Normal@NetExtract[plain, {1, <span class="s">&quot;ForgetGateBiases&quot;</span>}], Max@Abs@Flatten@Table[Normal@NetExtract[paper, {k, a}], {k, 2}, {a, gates}] &lt;= 0.08}</pre></div><div class="cell"><div class="sub">7.2 Clipping the gradient by its norm</div><button class="copy" type="button">Copy</button><pre class="wl">{clipNorm[{6., 8.}], clipNorm[{0.3, 0.4}], cosine[{6., 8.}, clipNorm[{6., 8.}]], cosine[{6., 8.}, Clip[{6., 8.}, {-5, 5}]]}</pre></div><div class="cell"><div class="sub">7.3 The learning-rate schedule</div><button class="copy" type="button">Copy</button><pre class="wl">Plot[rate[e], {e, 0, 7.5}, Exclusions -&gt; None, PlotRange -&gt; {0, 0.75}, PlotPoints -&gt; 400, PlotStyle -&gt; RGBColor[0.98, 0.56, 0.17],
+ Frame -&gt; True, FrameLabel -&gt; {<span class="s">&quot;epoch&quot;</span>, <span class="s">&quot;learning rate&quot;</span>}, PlotLabel -&gt; <span class="s">&quot;0.7, then halved every half epoch&quot;</span>, ImageSize -&gt; 480,
+ ImagePadding -&gt; {{50, 10}, {40, 30}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{rate[4.99], rate[5], rate[5.5], rate[7.4]}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit1_seq2seq.py, §7</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§7  The training recipe&quot;</span>)
+paper = [uniform_init(10, 20), uniform_init(20, 20)]
+show(<span class="s">&quot;after uniformInit every parameter within ±0.08&quot;</span>, all(np.abs(a).max() &lt;= 0.08 for w in paper for a in w.values()), <span class="s">&quot;True&quot;</span>)
+if torch is not None:
+    print(<span class="s">&quot;  (PyTorch&#x27;s own LSTM initialiser draws biases uniformly, with no forget bias of 1; Wolfram&#x27;s sets it to 1.)&quot;</span>)
+g = np.array([6.0, 8.0])
+show(<span class="s">&quot;clip (6, 8); leave (0.3, 0.4)&quot;</span>, (clip_norm(g), clip_norm(np.array([0.3, 0.4]))), <span class="s">&quot;(3, 4); (0.3, 0.4)&quot;</span>)
+show(<span class="s">&quot;cosine after clipping / clamping&quot;</span>, (round(cosine(g, clip_norm(g)), 4), round(cosine(g, np.clip(g, -5, 5)), 4)), <span class="s">&quot;1, 0.9899&quot;</span>)
+show(<span class="s">&quot;rate at 4.99, 5, 5.5, 7.4&quot;</span>, [rate(e) for e in (4.99, 5, 5.5, 7.4)], <span class="s">&quot;0.7, 0.35, 0.175, 0.021875&quot;</span>)</pre></div></div><h2 id="sec-8">8. Beam search</h2><p class="sec-link"><a href="01-seq2seq.html#beam-search">Read §8 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §8</small></div><div class="cell"><div class="sub">8.1 Worked by hand: a model where greedy goes wrong</div><button class="copy" type="button">Copy</button><pre class="wl">toy[prefix_List] := Log /@ Switch[Last[prefix], <span class="s">&quot;&lt;s&gt;&quot;</span>, &lt;|<span class="s">&quot;A&quot;</span> -&gt; 0.6, <span class="s">&quot;B&quot;</span> -&gt; 0.4|&gt;,
+    <span class="s">&quot;A&quot;</span>, &lt;|<span class="s">&quot;A&quot;</span> -&gt; 0.3, <span class="s">&quot;B&quot;</span> -&gt; 0.3, <span class="s">&quot;&lt;e&gt;&quot;</span> -&gt; 0.4|&gt;, <span class="s">&quot;B&quot;</span>, &lt;|<span class="s">&quot;A&quot;</span> -&gt; 0.025, <span class="s">&quot;B&quot;</span> -&gt; 0.025, <span class="s">&quot;&lt;e&gt;&quot;</span> -&gt; 0.95|&gt;];
+{First@#[[1]], Exp@#[[1, 2]]} &amp; /@ {beam[toy, <span class="s">&quot;&lt;s&gt;&quot;</span>, <span class="s">&quot;&lt;e&gt;&quot;</span>, 1, 6], beam[toy, <span class="s">&quot;&lt;s&gt;&quot;</span>, <span class="s">&quot;&lt;e&gt;&quot;</span>, 2, 6]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">Graph[{<span class="s">&quot;&lt;s&gt;&quot;</span> -&gt; <span class="s">&quot;A&quot;</span>, <span class="s">&quot;&lt;s&gt;&quot;</span> -&gt; <span class="s">&quot;B&quot;</span>, <span class="s">&quot;A&quot;</span> -&gt; <span class="s">&quot;A&lt;e&gt;&quot;</span>, <span class="s">&quot;A&quot;</span> -&gt; <span class="s">&quot;AA&quot;</span>, <span class="s">&quot;A&quot;</span> -&gt; <span class="s">&quot;AB&quot;</span>, <span class="s">&quot;B&quot;</span> -&gt; <span class="s">&quot;B&lt;e&gt;&quot;</span>, <span class="s">&quot;B&quot;</span> -&gt; <span class="s">&quot;BA&quot;</span>, <span class="s">&quot;B&quot;</span> -&gt; <span class="s">&quot;BB&quot;</span>},
+ EdgeLabels -&gt; {(<span class="s">&quot;&lt;s&gt;&quot;</span> -&gt; <span class="s">&quot;A&quot;</span>) -&gt; 0.6, (<span class="s">&quot;&lt;s&gt;&quot;</span> -&gt; <span class="s">&quot;B&quot;</span>) -&gt; 0.4, (<span class="s">&quot;A&quot;</span> -&gt; <span class="s">&quot;A&lt;e&gt;&quot;</span>) -&gt; 0.4, (<span class="s">&quot;A&quot;</span> -&gt; <span class="s">&quot;AA&quot;</span>) -&gt; 0.3, (<span class="s">&quot;A&quot;</span> -&gt; <span class="s">&quot;AB&quot;</span>) -&gt; 0.3,
+   (<span class="s">&quot;B&quot;</span> -&gt; <span class="s">&quot;B&lt;e&gt;&quot;</span>) -&gt; 0.95, (<span class="s">&quot;B&quot;</span> -&gt; <span class="s">&quot;BA&quot;</span>) -&gt; 0.025, (<span class="s">&quot;B&quot;</span> -&gt; <span class="s">&quot;BB&quot;</span>) -&gt; 0.025},
+ VertexLabels -&gt; Placed[<span class="s">&quot;Name&quot;</span>, Above], GraphLayout -&gt; {<span class="s">&quot;LayeredDigraphEmbedding&quot;</span>, <span class="s">&quot;Orientation&quot;</span> -&gt; Left},
+ EdgeStyle -&gt; {(<span class="s">&quot;&lt;s&gt;&quot;</span> -&gt; <span class="s">&quot;B&quot;</span>) -&gt; Directive[Thick, RGBColor[0.98, 0.56, 0.17]], (<span class="s">&quot;B&quot;</span> -&gt; <span class="s">&quot;B&lt;e&gt;&quot;</span>) -&gt; Directive[Thick, RGBColor[0.98, 0.56, 0.17]],
+   (<span class="s">&quot;&lt;s&gt;&quot;</span> -&gt; <span class="s">&quot;A&quot;</span>) -&gt; Dashed, (<span class="s">&quot;A&quot;</span> -&gt; <span class="s">&quot;A&lt;e&gt;&quot;</span>) -&gt; Dashed},
+ VertexSize -&gt; 0.12, AspectRatio -&gt; 0.55, PlotLabel -&gt; <span class="s">&quot;Greedy (dashed) ends with probability 0.24; beam 2 (orange) finds 0.38&quot;</span>, ImageSize -&gt; 560,
+ ImagePadding -&gt; {{20, 20}, {20, 34}}]</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit1_seq2seq.py, §8</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§8  Beam search&quot;</span>)
+
+
+def toy(prefix, after_a=(0.3, 0.3, 0.4)):
+    table = {<span class="s">&quot;&lt;s&gt;&quot;</span>: {<span class="s">&quot;A&quot;</span>: 0.6, <span class="s">&quot;B&quot;</span>: 0.4},
+             <span class="s">&quot;A&quot;</span>: dict(zip((<span class="s">&quot;A&quot;</span>, <span class="s">&quot;B&quot;</span>, <span class="s">&quot;&lt;e&gt;&quot;</span>), after_a)),
+             <span class="s">&quot;B&quot;</span>: {<span class="s">&quot;A&quot;</span>: 0.025, <span class="s">&quot;B&quot;</span>: 0.025, <span class="s">&quot;&lt;e&gt;&quot;</span>: 0.95}}
+    return {t: math.log(q) for t, q in table[prefix[-1]].items()}
+
+
+for width in (1, 2):
+    best = beam(toy, <span class="s">&quot;&lt;s&gt;&quot;</span>, <span class="s">&quot;&lt;e&gt;&quot;</span>, width, 6)[0]
+    show(<span class="s">f&quot;width {width}&quot;</span>, (best[0], round(math.exp(best[1]), 4)), <span class="s">&quot;A&lt;e&gt; 0.24&quot;</span> if width == 1 else <span class="s">&quot;B&lt;e&gt; 0.38&quot;</span>)</pre></div></div><h2 id="sec-9">9. How big is the paper’s model?</h2><p class="sec-link"><a href="01-seq2seq.html#how-big-is-the-papers-model">Read §9 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §9</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{lstmParams[4, 6] == Information[NetInitialize@LongShortTermMemoryLayer[6, <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, 4}], <span class="s">&quot;ArraysTotalElementCount&quot;</span>],
+ 160000*1000 + 80000*1000 + 8 lstmParams[1000, 1000] + 80000*1000 + 80000}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit1_seq2seq.py, §9</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§9  How big is the paper&#x27;s model?&quot;</span>)
+if torch is not None:
+    n_torch = sum(p.numel() for p in torch.nn.LSTM(4, 6).parameters()) - 4 * 6   <span class="c"># torch keeps a second bias vector</span>
+    show(<span class="s">&quot;formula = library count (4 inputs, 6 cells)&quot;</span>, lstm_params(4, 6) == n_torch, <span class="s">&quot;True&quot;</span>)
+show(<span class="s">&quot;paper total&quot;</span>, 160000 * 1000 + 80000 * 1000 + 8 * lstm_params(1000, 1000) + 80000 * 1000 + 80000, <span class="s">&quot;384112000&quot;</span>)</pre></div></div><h2 id="sec-10">10. Exercises</h2><p class="sec-link"><a href="01-seq2seq.html#exercises">Read §10 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §10</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{lstmStep[w1][{{0.}, {0.}}, {-1.}],
+ {lags[10], lags[10, True], Mean[lags[10]], Mean[lags[10, True]]},
+ rate[6.2],
+ {lstmParams[256, 512] + lstmParams[512, 512],
+  Information[NetInitialize@NetChain[{LongShortTermMemoryLayer[512], LongShortTermMemoryLayer[512]}, <span class="s">&quot;Input&quot;</span> -&gt; {<span class="s">&quot;Varying&quot;</span>, 256}], <span class="s">&quot;ArraysTotalElementCount&quot;</span>]},
+ With[{toy2 = Function[p, Log /@ Switch[Last[p], <span class="s">&quot;&lt;s&gt;&quot;</span>, &lt;|<span class="s">&quot;A&quot;</span> -&gt; 0.6, <span class="s">&quot;B&quot;</span> -&gt; 0.4|&gt;, <span class="s">&quot;A&quot;</span>, &lt;|<span class="s">&quot;A&quot;</span> -&gt; 0.15, <span class="s">&quot;B&quot;</span> -&gt; 0.15, <span class="s">&quot;&lt;e&gt;&quot;</span> -&gt; 0.7|&gt;,
+       <span class="s">&quot;B&quot;</span>, &lt;|<span class="s">&quot;A&quot;</span> -&gt; 0.025, <span class="s">&quot;B&quot;</span> -&gt; 0.025, <span class="s">&quot;&lt;e&gt;&quot;</span> -&gt; 0.95|&gt;]]},
+  {First@#[[1]], Exp@#[[1, 2]]} &amp; /@ {beam[toy2, <span class="s">&quot;&lt;s&gt;&quot;</span>, <span class="s">&quot;&lt;e&gt;&quot;</span>, 1, 6], beam[toy2, <span class="s">&quot;&lt;s&gt;&quot;</span>, <span class="s">&quot;&lt;e&gt;&quot;</span>, 2, 6]}]}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit1_seq2seq.py, §10</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§10 Exercises&quot;</span>)
+h, c = lstm_step(w1, zero_state(1), np.array([-1.0]))
+show(<span class="s">&quot;(1) x = −1: h′, c′&quot;</span>, (round(h[0], 4), round(c[0], 4)), <span class="s">&quot;−0.0652, −0.1745&quot;</span>)
+show(<span class="s">&quot;(2) T = 10&quot;</span>, (lags(10), lags(10, True), np.mean(lags(10)), np.mean(lags(10, True))), <span class="s">&quot;10s; 1, 3, …, 19; 10, 10&quot;</span>)
+show(<span class="s">&quot;(3) rate at 6.2&quot;</span>, rate(6.2), <span class="s">&quot;0.0875&quot;</span>)
+show(<span class="s">&quot;(4) two layers, 256 → 512 → 512&quot;</span>, lstm_params(256, 512) + lstm_params(512, 512), <span class="s">&quot;3674112&quot;</span>)
+for width in (1, 2):
+    best = beam(lambda p: toy(p, (0.15, 0.15, 0.7)), <span class="s">&quot;&lt;s&gt;&quot;</span>, <span class="s">&quot;&lt;e&gt;&quot;</span>, width, 6)[0]
+    show(<span class="s">f&quot;(5) width {width}&quot;</span>, (best[0], round(math.exp(best[1]), 4)), <span class="s">&quot;A&lt;e&gt; 0.42&quot;</span>)</pre></div></div><nav class="pn"><a class="nx" href="02-symbolic-data-code.html"><small>Unit 2 →</small>Mathematics as data</a></nav></article></div>
+<footer>Part of <a href="https://github.com/lossofgenerality/monoid-algebra-nets">lossofgenerality/monoid-algebra-nets</a>. Python: <a href="https://github.com/lossofgenerality/monoid-algebra-nets/blob/main/python/units/unit1_seq2seq.py">unit1_seq2seq.py</a>.<br>© Computational Classnotes · CC BY-NC-SA 4.0</footer>
+<script>
+document.querySelectorAll('.view button').forEach(function(b){b.addEventListener('click',function(){
+ document.body.classList.remove('only-wl','only-py'); if(b.dataset.v)document.body.classList.add(b.dataset.v);
+ document.querySelectorAll('.view button').forEach(function(x){x.classList.toggle('on',x===b)})})});
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.parentNode.querySelector('pre').innerText; navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';
+ setTimeout(function(){b.textContent='Copy'},1200)})})});
+</script><script>
+(function(){var links=[].slice.call(document.querySelectorAll('.side a[href^="#"]'));
+var map=links.map(function(a){return [a,document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))]}).filter(function(p){return p[1]});
+function f(){var y=window.scrollY+80,cur=null;map.forEach(function(p){if(p[1].getBoundingClientRect().top+window.scrollY<=y)cur=p[0]});
+links.forEach(function(a){a.classList.toggle('on',a===cur)})}
+window.addEventListener('scroll',f,{passive:true});f()})();
+</script>
+</body></html>

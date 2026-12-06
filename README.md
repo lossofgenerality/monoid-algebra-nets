@@ -58,16 +58,16 @@ The papers themselves are not included; they are freely available on arXiv (1409
 
 Four units explain how the nets are made, in the format of the Laplacian write-ups. Each unit has a **write-up** (HTML, PDF, Markdown) and a **notebook** with the same section numbers. The notebook starts with one toolkit cell, then one section per idea. Each section has an explanation, a worked example done by hand and a check that the kernel returns. The notebooks are saved with their outputs, so they can be read without running them.
 
-| Unit | Write-up | Notebook | Follows |
-|---|---|---|---|
-| 1 · Reading a Sequence, Writing a Sequence | [HTML](docs/units/01-seq2seq.html) · [PDF](docs/units/01-seq2seq.pdf) · [md](docs/units/01-seq2seq.md) | `unit1_seq2seq.nb` | Sutskever, Vinyals and Le (2014) |
-| 2 · Mathematics as Data | [HTML](docs/units/02-symbolic-data.html) · [PDF](docs/units/02-symbolic-data.pdf) · [md](docs/units/02-symbolic-data.md) | `unit2_symbolic_data.nb` | Lample and Charton (2019) |
-| 3 · Attention, Part by Part | [HTML](docs/units/03-transformer.html) · [PDF](docs/units/03-transformer.pdf) · [md](docs/units/03-transformer.md) | `unit3_transformer.nb` | Vaswani et al. (2017) |
-| 4 · Building Our Own Net | [HTML](docs/units/04-build-your-own.html) · [PDF](docs/units/04-build-your-own.pdf) · [md](docs/units/04-build-your-own.md) | `unit4_build_your_own.nb`, trained net in `unit4_build_your_own_nets.nb` | Units 1–3, on ⨂/⨁ expressions |
+| Unit | Write-up | Notebook | Python | Follows |
+|---|---|---|---|---|
+| 1 · Reading a Sequence, Writing a Sequence | [HTML](docs/units/01-seq2seq.html) · [PDF](docs/units/01-seq2seq.pdf) · [md](docs/units/01-seq2seq.md) | `unit1_seq2seq.nb` | [`unit1_seq2seq.py`](python/units/unit1_seq2seq.py) · [code page](docs/units/01-seq2seq-code.html) | Sutskever, Vinyals and Le (2014) |
+| 2 · Mathematics as Data | [HTML](docs/units/02-symbolic-data.html) · [PDF](docs/units/02-symbolic-data.pdf) · [md](docs/units/02-symbolic-data.md) | `unit2_symbolic_data.nb` | [`unit2_symbolic_data.py`](python/units/unit2_symbolic_data.py) · [code page](docs/units/02-symbolic-data-code.html) | Lample and Charton (2019) |
+| 3 · Attention, Part by Part | [HTML](docs/units/03-transformer.html) · [PDF](docs/units/03-transformer.pdf) · [md](docs/units/03-transformer.md) | `unit3_transformer.nb` | [`unit3_transformer.py`](python/units/unit3_transformer.py) · [code page](docs/units/03-transformer-code.html) | Vaswani et al. (2017) |
+| 4 · Building Our Own Net | [HTML](docs/units/04-build-your-own.html) · [PDF](docs/units/04-build-your-own.pdf) · [md](docs/units/04-build-your-own.md) | `unit4_build_your_own.nb`, trained net in `unit4_build_your_own_nets.nb` | [`unit4_build_your_own.py`](python/units/unit4_build_your_own.py) · [code page](docs/units/04-build-your-own-code.html) | Units 1–3, on ⨂/⨁ expressions |
 
-Every technical term is defined in the [glossary](docs/glossary.html); the [units index](docs/units/index.html) links everything. The write-ups are built by `tools/units/build_docs.py` and the glossary and index by `tools/units/build_glossary.py`.
+Every technical term is defined in the [glossary](docs/glossary.html); the [units index](docs/units/index.html) links everything. Each unit's code is also a standalone **Python** script in `python/units/` (see its [README](python/units/README.md)), and a **code page** sets the notebook's Wolfram code beside the Python, section by section ([all code pages](docs/units/code.html)). The write-ups are built by `tools/units/build_docs.py`, the code pages by `tools/units/build_code.py`, and the glossary and index by `tools/units/build_glossary.py`; all share the frame in `tools/units/sitekit.py`.
 
-To use a unit, open its notebook in Wolfram, choose Evaluation ▸ Quit Kernel ▸ Local, and evaluate it from top to bottom. Unit 4 trains its net in about five minutes; to skip that, evaluate §1 and then `unit4_build_your_own_nets.nb`.
+To use a unit, open its notebook in Wolfram, choose Evaluation ▸ Quit Kernel ▸ Local, and evaluate it from top to bottom. In Python: `pip install -r python/units/requirements.txt`, then `python3 python/units/unit1_seq2seq.py` (and so on). Unit 4 trains its net in about three and a half minutes (208 s in the saved run); to skip that, evaluate §1 and then `unit4_build_your_own_nets.nb`.
 
 ## Lessons (superseded by the units)
 
@@ -102,6 +102,7 @@ First@First@owBeam[owNet, {"(", "a", "⨁", "b", ")", "⨂", "c"}, 4, True]   (*
 ## Related
 
 - `python/tensor_parser.py` and `python/CONTEXT.md`: a pure-Python parser for the same notation.
+- `python/units/`: the standalone Python twins of the four units.
 - **Net diagrams** ([`docs/net-diagrams.html`](https://lossofgenerality.github.io/monoid-algebra-nets/docs/net-diagrams.html)): the CCN Net Diagrams editor, for drawing a small neural net and generating a Wolfram notebook or a Python script that trains it. The editor lives in the CCN Net Lab and is published in `lossofgenerality/ccn-nets` (https://lossofgenerality.github.io/ccn-nets/editor/net-diagram-editor.html). This site shows the live copy, so a change there appears here at once, with no copy to keep in step. Under Examples it opens owNet (Unit 4) and the three TensorNets nets, drawn from their definitions; it counts their weights as Wolfram does (owNet 59,950, tnParserNet 1,422,870, tnPolicyNet 611,468, tnValueNet 626,819) and writes each as a Wolfram `NetGraph`. The page is made by `tools/units/build_glossary.py`.
 
 ## Use

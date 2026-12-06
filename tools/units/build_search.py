@@ -11,7 +11,8 @@ SITE = 'https://lossofgenerality.github.io/monoid-algebra-nets/'
 
 
 def text(h):
-    h = re.sub(r'<(script|style|svg|annotation)[^>]*>.*?</\1>', ' ', h, flags=re.S)
+    h = re.sub(r'<(script|style|svg|annotation|nav)[^>]*>.*?</\1>', ' ', h, flags=re.S)
+    h = re.sub(r'<aside class="side">.*?</aside>|<footer>.*?</footer>', ' ', h, flags=re.S)   # the site frame
     h = re.sub(r'<(br|p|li|tr|div|h\d|dd|dt)[^>]*>', ' ', h)
     h = re.sub(r'<[^>]+>', '', h)
     return re.sub(r'\s+', ' ', html.unescape(h)).strip()
@@ -38,7 +39,7 @@ def writeup(path, url, source):
         add(source, title, text(parts[i]), url + '#' + hid, text(parts[i + 1])[:6000])
 
 
-for p in sorted((ROOT / 'docs/units').glob('[0-9][0-9]-*.html')):
+for p in sorted(q for q in (ROOT / 'docs/units').glob('[0-9][0-9]-*.html') if not q.stem.endswith('-code')):
     writeup(p, SITE + 'docs/units/' + p.name, 'Unit')
 writeup(ROOT / 'docs/design.html', SITE + 'docs/design.html', 'Design')
 
