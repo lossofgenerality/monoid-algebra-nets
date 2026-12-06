@@ -1,6 +1,8 @@
 """python3 tools/units/build_glossary.py -> docs/glossary.html, docs/units/index.html, docs/net-diagrams.html and index.html
 Every technical term of the units, defined where it is worked out. © Computational Classnotes · CC BY-NC-SA 4.0"""
-import pathlib, html, re
+import pathlib, html, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from sitekit import TOKENS_CSS, top, page, UNITS as SITE_UNITS
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CSS = (ROOT / 'tools/units/pdf-style.css').read_text(encoding='utf-8')
 SCREEN = '''body{max-width:860px;margin:0 auto;padding:28px 22px 60px;background:#fff}
@@ -76,15 +78,6 @@ TERMS = {
 }
 
 
-TOKENS_CSS = """
-*{box-sizing:border-box} body{margin:0;background:var(--ccn-page);color:var(--ccn-ink);font:16px/1.55 var(--ccn-f-body)}
-.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;max-width:920px;margin:0 auto;padding:16px 20px;border-bottom:1px solid var(--ccn-line)}
-.wm{font:700 20px/1.1 var(--ccn-f-display);letter-spacing:-.01em;white-space:nowrap;color:inherit;text-decoration:none} .wm b{color:var(--ccn-orange-ink)}
-.top a.l{color:var(--ccn-soft);font-size:14px} .top a.l:first-of-type{margin-left:auto}
-main{max-width:920px;margin:0 auto;padding:22px 20px 40px}
-h1{font:700 clamp(24px,2.4vw,28px)/1.15 var(--ccn-f-display);margin:0 0 6px} .lede{color:var(--ccn-soft);font-size:15px;margin:0 0 16px;max-width:72ch}
-footer{max-width:920px;margin:0 auto;padding:16px 20px 40px;color:var(--ccn-soft);font-size:13.5px;border-top:1px solid var(--ccn-line)} footer a{color:inherit}
-"""
 GLOSS_CSS = """
 .toc{font-size:14px;line-height:1.9;background:var(--ccn-panel);border:1px solid var(--ccn-line);border-radius:10px;padding:10px 14px;margin-bottom:18px}
 .toc a{color:var(--ccn-orange-ink)}
@@ -99,24 +92,12 @@ li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:baselin
 li.on{border-left:3px solid var(--ccn-orange)}
 .n{font:600 13px var(--ccn-f-mono);color:var(--ccn-soft)} li.on .n{color:var(--ccn-orange-ink)}
 .t small{display:block;color:var(--ccn-soft);font-size:13.5px;margin-top:2px}
-li .l{min-width:246px} .l a{color:var(--ccn-orange-ink);margin-left:12px;font-size:14px} li .l a:first-child{margin-left:0}
+li .l{min-width:330px} .l a{color:var(--ccn-orange-ink);margin-left:12px;font-size:14px} li .l a:first-child{margin-left:0}
 @media (max-width:640px){li{grid-template-columns:28px 1fr} li .l{grid-column:2;min-width:0} .l a:first-child{margin-left:0}}
 """
 
 def slug(t):
     return re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', t.lower())).strip('-')
-
-def top(root):
-    return ('<div class="top"><a class="wm" href="%sdocs/units/index.html">Tensor<b>Nets</b></a>'
-            '<a class="l" href="%sdocs/units/index.html">Units</a><a class="l" href="%ssearch.html">Search</a>'
-            '<a class="l" href="%sdocs/glossary.html">Glossary</a><a class="l" href="%sdocs/net-diagrams.html">Net diagrams</a>'
-            '<a class="l" href="%sdocs/design.html">Design</a></div>' % ((root,) * 6))
-
-def page(title, css, body, root, extra=''):
-    return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            '<title>%s · Computational Classnotes</title>\n<link rel="stylesheet" href="%sbrand/ccn-tokens.css">\n<style>%s%s</style></head><body>\n%s\n<main>%s</main>\n'
-            '<footer>Part of <a href="%s">lossofgenerality/monoid-algebra-nets</a>.%s<br>© Computational Classnotes · CC BY-NC-SA 4.0</footer>\n</body></html>\n'
-            % (html.escape(title), root, TOKENS_CSS, css, top(root), body, REPO, extra))
 
 # section anchors of each unit write-up, read from the built HTML: "§n" -> id
 ANCH = {}
@@ -139,27 +120,22 @@ for t in terms:
 body = ('<h1>Glossary</h1><p class="lede">Every technical term used across the four units: a short definition, a small example where it helps, '
         'and a link to the section where it is worked out. Link to a term with <code>glossary.html#term-name</code>.</p>'
         '<div class="toc">%s</div>%s' % (toc, ''.join(secs)))
-(ROOT / 'docs/glossary.html').write_text(page('Glossary — TensorNets', GLOSS_CSS, body, '../'), encoding='utf-8')
+(ROOT / 'docs/glossary.html').write_text(page('Glossary — TensorNets', GLOSS_CSS, body, '../', on='Glossary'), encoding='utf-8')
 
-UNITS = [
- (1, '01-seq2seq', 'unit1_seq2seq.nb', 'Reading a sequence, writing a sequence', 'Deep LSTMs as encoder and decoder (Sutskever, Vinyals and Le, 2014)'),
- (2, '02-symbolic-data', 'unit2_symbolic_data.nb', 'Mathematics as data', 'Prefix notation, fair sampling of trees, checked answers (Lample and Charton, 2019)'),
- (3, '03-transformer', 'unit3_transformer.nb', 'Attention, part by part', 'The transformer from plain arrays and primitive layers (Vaswani et al., 2017)'),
- (4, '04-build-your-own', 'unit4_build_your_own.nb', 'Building our own net', 'A transformer that expands ⨂/⨁ expressions, assembled from Units 1–3'),
-]
 rows = ''.join('<li class="on"><span class="n">%02d</span><span class="t">%s<small>%s</small></span><span class="l"><a href="%s.html">Write-up</a> '
-               '<a href="%s.pdf">PDF</a> <a href="../../%s" download>Notebook</a>%s</span></li>'
-               % (n, html.escape(t), html.escape(d), s, s, nb, (' <a href="%s">Diagram</a>' % diagramURL(DIAGRAM[n])) if n in DIAGRAM else '')
-               for n, s, nb, t, d in UNITS)
+               '<a href="%s-code.html">Code</a> <a href="%s.pdf">PDF</a> <a href="../../%s" download>Notebook</a> <a href="../../python/units/%s" download>Python</a>%s</span></li>'
+               % (n, html.escape(t), html.escape(d), s, s, s, nb, py, (' <a href="%s">Diagram</a>' % diagramURL(DIAGRAM[n])) if n in DIAGRAM else '')
+               for n, s, nb, py, t, d, _ in SITE_UNITS)
 body = ('<h1>TensorNets — units of learning</h1><p class="lede">One worked write-up and notebook per unit: the idea, the formulas, examples worked by hand, '
         'the computation on a Wolfram kernel, exercises and the references. Units 1–3 follow one paper each; Unit 4 builds our own net from them. '
-        'Each comes as HTML, PDF and a Wolfram notebook, saved with its outputs.</p><ol>%s</ol>' % rows)
+        'Each comes as HTML, PDF and a Wolfram notebook, saved with its outputs, and its code also as a standalone Python script; '
+        'the <a href="code.html" style="color:var(--ccn-orange-ink)">code pages</a> set the two side by side.</p><ol>%s</ol>' % rows)
 (ROOT / 'docs/units/index.html').write_text(page('TensorNets — units of learning', LIST_CSS, body, '../../',
-     ' Design: <a href="../design.html">DESIGN-tensornets</a>.'), encoding='utf-8')
+     ' Design: <a href="../design.html">DESIGN-tensornets</a>.', on='Units'), encoding='utf-8')
 
 (ROOT / 'index.html').write_text('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
     '<title>TensorNets</title>\n<meta http-equiv="refresh" content="0; url=docs/units/index.html">\n</head><body style="font:16px system-ui;margin:40px">\n'
-    '<p><a href="docs/units/index.html">TensorNets · Units of learning</a> · <a href="docs/design.html">design</a> · <a href="docs/glossary.html">glossary</a> · <a href="docs/net-diagrams.html">net diagrams</a> · <a href="search.html">search</a></p>\n'
+    '<p><a href="docs/units/index.html">TensorNets · Units of learning</a> · <a href="docs/design.html">design</a> · <a href="docs/glossary.html">glossary</a> · <a href="docs/net-diagrams.html">net diagrams</a> · <a href="docs/units/code.html">code</a> · <a href="search.html">search</a></p>\n'
     '<p>© 2026 Computational Classnotes · CC BY-NC-SA 4.0</p>\n</body></html>\n', encoding='utf-8')
 # ---------- The Net Diagrams editor, shown live from ccn-nets ----------
 editor_body = ('<h1>Net diagrams</h1>'
@@ -174,6 +150,6 @@ editor_body = ('<h1>Net diagrams</h1>'
     '<iframe src="%s" title="CCN Net Diagrams editor" style="width:100%%;height:820px;border:1px solid var(--ccn-line);border-radius:10px;background:#fff" loading="lazy"></iframe>'
     % (EDITOR, EDITOR_README, EDITOR))
 WIDE_CSS = 'main{max-width:1280px} .top,footer{max-width:1280px} main p a{color:var(--ccn-orange-ink)}'
-(ROOT / 'docs/net-diagrams.html').write_text(page('Net diagrams — TensorNets', WIDE_CSS, editor_body, '../'), encoding='utf-8')
+(ROOT / 'docs/net-diagrams.html').write_text(page('Net diagrams — TensorNets', WIDE_CSS, editor_body, '../', on='Net diagrams'), encoding='utf-8')
 
 print(len(TERMS), 'terms;', len(ANCH), 'section anchors')

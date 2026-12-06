@@ -19,14 +19,16 @@
 
 ## 3. Files
 
-- Markdown is the source; HTML (MathML) and PDF (A4, headless Chrome) are built by `tools/units/build_docs.py`.
+- Markdown is the source; HTML (MathML, in the site frame) and PDF (A4, headless Chrome, house print style) are built by `tools/units/build_docs.py`.
+- Each unit's notebook has a standalone Python twin, `python/units/unitN_….py`, with the same section numbers, marked by lines `# ==== §n Title`. It prints each result beside the value the kernel returned (`(notebook: …)`). `tools/units/build_code.py` sets the two side by side on the unit's code page.
 - Notebook sources are `tools/units/unit*.py`, built by `tools/units/unitbuild.py`.
 - Tokens such as `<s>`, `<e>` and `</s>` go in backticks in Markdown, or they vanish as HTML tags.
 
 ## 4. Site
 
 - `index.html` redirects to the units index; `search.html` searches every write-up section, the design and the glossary.
-- Rebuild after any change: `build_docs.py`, then `build_glossary.py`, then `build_search.py`.
+- Every page shares one frame (`tools/units/sitekit.py`): the top bar, a contents column for long pages, the unit links and previous/next.
+- Rebuild after any change: `build_docs.py`, then `build_code.py`, then `build_glossary.py`, then `build_search.py`.
 
 ## 5. Git
 

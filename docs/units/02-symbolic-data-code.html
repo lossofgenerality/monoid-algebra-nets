@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 2 · Mathematics as data — code · Computational Classnotes</title>
+<link rel="stylesheet" href="../../brand/ccn-tokens.css">
+<style>
+*{box-sizing:border-box} body{margin:0;background:var(--ccn-page);color:var(--ccn-ink);font:16px/1.55 var(--ccn-f-body)}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;max-width:920px;margin:0 auto;padding:16px 20px;border-bottom:1px solid var(--ccn-line)}
+.wm{font:700 20px/1.1 var(--ccn-f-display);letter-spacing:-.01em;white-space:nowrap;color:inherit;text-decoration:none} .wm b{color:var(--ccn-orange-ink)}
+.top a.l{color:var(--ccn-soft);font-size:14px} .top a.l:first-of-type{margin-left:auto} .top a.l.on{color:var(--ccn-orange-ink)}
+main{max-width:920px;margin:0 auto;padding:22px 20px 40px}
+h1{font:700 clamp(24px,2.4vw,28px)/1.15 var(--ccn-f-display);margin:0 0 6px} .lede{color:var(--ccn-soft);font-size:15px;margin:0 0 16px;max-width:72ch}
+footer{max-width:920px;margin:0 auto;padding:16px 20px 40px;color:var(--ccn-soft);font-size:13.5px;border-top:1px solid var(--ccn-line)} footer a{color:inherit}
+
+.top,footer{max-width:1240px}
+.doc{max-width:1240px;margin:0 auto;padding:22px 20px 40px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:4px 0 24px;font-size:13.5px;line-height:1.45}
+.side h4{font:600 12px var(--ccn-f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ccn-soft);margin:14px 0 6px}
+.side ol,.side ul{list-style:none;margin:0;padding:0}
+.side li{margin:0} .side a{display:block;padding:3px 8px;border-left:2px solid transparent;color:var(--ccn-ink);text-decoration:none}
+.side a:hover{border-left-color:var(--ccn-line)} .side a.on{border-left-color:var(--ccn-orange);color:var(--ccn-orange-ink);font-weight:600}
+.side .units a small{display:block;color:var(--ccn-soft);font-size:12px}
+article{min-width:0;max-width:820px}
+.strip{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 16px;font-size:13.5px}
+.strip .k{color:var(--ccn-soft);margin-right:4px;align-self:center}
+.strip a{color:var(--ccn-orange-ink);text-decoration:none;border:1px solid var(--ccn-line);background:var(--ccn-panel);border-radius:999px;padding:2px 11px}
+.strip a.on{background:var(--ccn-orange-tint);border-color:var(--ccn-orange)}
+article h1{font:700 clamp(26px,3vw,34px)/1.15 var(--ccn-f-display);margin:0 0 6px}
+article h2{font:700 22px/1.25 var(--ccn-f-display);margin:34px 0 10px;padding-top:6px;border-top:1px solid var(--ccn-line);scroll-margin-top:12px}
+article h3{font:600 17px/1.3 var(--ccn-f-body);margin:22px 0 8px;scroll-margin-top:12px}
+article p,article li{max-width:76ch} article a{color:var(--ccn-orange-ink)}
+article code{font:14px var(--ccn-f-mono);font-variant-ligatures:none;background:var(--ccn-code);border:1px solid var(--ccn-line);border-radius:5px;padding:0 4px}
+article table{border-collapse:collapse;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto;max-width:100%}
+article th,article td{border:1px solid var(--ccn-line);padding:5px 9px;text-align:left;vertical-align:top}
+article th{background:var(--ccn-panel)}
+article img{max-width:100%;height:auto;display:block;margin:12px auto;background:#fff;border:1px solid var(--ccn-line);border-radius:8px;padding:6px}
+article figure{margin:14px 0} article figcaption{display:none}
+article math[display=block]{display:block;overflow-x:auto;margin:10px 0;font-size:1.08em}
+article hr{border:0;border-top:1px solid var(--ccn-line);margin:28px 0 12px}
+article blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--ccn-orange);background:var(--ccn-orange-tint)}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:14px;border-top:1px solid var(--ccn-line);font-size:14px}
+.pn a{color:var(--ccn-orange-ink);text-decoration:none} .pn small{display:block;color:var(--ccn-soft)}
+.pn .nx{text-align:right;margin-left:auto}
+@media (max-width:900px){.doc{grid-template-columns:1fr;gap:8px}.side{order:2;position:static;max-height:none;border-top:1px solid var(--ccn-line);padding-top:10px}}
+@media print{.top,.side,.strip,.pn,footer{display:none}.doc{display:block}}
+
+.view{display:flex;gap:6px;align-items:center;margin:0 0 14px;font-size:13.5px} .view span{color:var(--ccn-soft);margin-right:4px}
+.view button{font:inherit;cursor:pointer;border:1px solid var(--ccn-line);background:var(--ccn-panel);color:var(--ccn-ink);border-radius:999px;padding:2px 12px}
+.view button.on{background:var(--ccn-orange-tint);border-color:var(--ccn-orange);color:var(--ccn-orange-ink)}
+.lang{margin:12px 0 4px;display:flex;align-items:baseline;gap:10px;font:600 12px var(--ccn-f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ccn-soft)}
+.lang.wl::before,.lang.py::before{content:"";width:9px;height:9px;border-radius:2px;display:inline-block}
+.lang.wl::before{background:var(--ccn-orange)} .lang.py::before{background:var(--ccn-blue)}
+.lang small{font-weight:400;text-transform:none;letter-spacing:0}
+.cell{position:relative;margin:0 0 10px}
+.cell .sub{font-size:13px;color:var(--ccn-soft);margin:6px 0 3px}
+pre{margin:0;background:var(--ccn-code);border:1px solid var(--ccn-line);border-radius:8px;padding:10px 12px;overflow-x:auto;
+ font:13px/1.5 var(--ccn-f-mono);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;tab-size:4;white-space:pre}
+pre.wl{border-left:3px solid var(--ccn-orange)} pre.py{border-left:3px solid var(--ccn-blue)}
+pre .c{color:var(--ccn-soft);font-style:italic} pre .s{color:light-dark(#177373,#5fc4c4)}
+.copy{position:absolute;top:6px;right:6px;font:12px var(--ccn-f-body);cursor:pointer;border:1px solid var(--ccn-line);background:var(--ccn-panel);
+ color:var(--ccn-soft);border-radius:6px;padding:1px 8px;opacity:.75} .copy:hover{opacity:1}
+.sec-link{font-size:13.5px;margin:-4px 0 6px} .sec-link a{color:var(--ccn-orange-ink)}
+body.only-wl .py-part,body.only-py .wl-part{display:none}
+.note{background:var(--ccn-panel);border:1px solid var(--ccn-line);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+</style></head><body>
+<div class="top"><a class="wm" href="../../docs/units/index.html">Tensor<b>Nets</b></a><a class="l" href="../../docs/units/index.html">Units</a><a class="l on" href="../../docs/units/code.html">Code</a><a class="l" href="../../search.html">Search</a><a class="l" href="../../docs/glossary.html">Glossary</a><a class="l" href="../../docs/net-diagrams.html">Net diagrams</a><a class="l" href="../../docs/design.html">Design</a></div>
+<div class="doc"><aside class="side"><h4>On this page</h4><ul><li><a href="#sec-1">1. Toolkit</a></li><li><a href="#sec-2">2. The idea: mathematics as translation</a></li><li><a href="#sec-3">3. Prefix notation</a></li><li><a href="#sec-4">4. Counting trees and expressions</a></li><li><a href="#sec-5">5. Sampling trees uniformly</a></li><li><a href="#sec-6">6. Making integration data</a></li><li><a href="#sec-7">7. Checking answers instead of trusting them</a></li><li><a href="#sec-8">8. Exercises</a></li></ul><h4>Units</h4><ol class="units"><li><a href="01-seq2seq-code.html">Unit 1<small>Reading a sequence, writing a sequence</small></a></li><li><a class="on" href="02-symbolic-data-code.html">Unit 2<small>Mathematics as data</small></a></li><li><a href="03-transformer-code.html">Unit 3<small>Attention, part by part</small></a></li><li><a href="04-build-your-own-code.html">Unit 4<small>Building our own net</small></a></li></ol></aside><article><nav class="strip"><span class="k">Unit 2 of 4</span><a href="02-symbolic-data.html">Write-up</a><a class="on" href="02-symbolic-data-code.html">Code: Wolfram + Python</a><a href="02-symbolic-data.pdf">PDF</a><a href="../../unit2_symbolic_data.nb" download>Notebook</a><a href="../../python/units/unit2_symbolic_data.py" download>Python script</a></nav><h1>Unit 2 · Mathematics as data — the code</h1><p class="lede">Every Input cell of the notebook <code>unit2_symbolic_data.nb</code>, and its standalone Python twin <code>python/units/unit2_symbolic_data.py</code>, section by section. The section numbers are the write-up’s. Use <b>Show</b> to read one language at a time, and <b>Copy</b> to take a cell.</p><div class="note"><b>Python.</b> The Python twin of the notebook unit2_symbolic_data.nb, section by section. Needs SymPy (for x, differentiation, integration and simplification). Run it with <code>python3 python/units/unit2_symbolic_data.py</code>.</div><div class="view"><span>Show</span><button type="button" class="on" data-v="">Both</button><button type="button" data-v="only-wl">Wolfram</button><button type="button" data-v="only-py">Python</button></div><h2 id="sec-1">1. Toolkit</h2><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §1</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">arity = &lt;|<span class="s">&quot;add&quot;</span> -&gt; 2, <span class="s">&quot;sub&quot;</span> -&gt; 2, <span class="s">&quot;mul&quot;</span> -&gt; 2, <span class="s">&quot;div&quot;</span> -&gt; 2, <span class="s">&quot;pow&quot;</span> -&gt; 2, <span class="s">&quot;exp&quot;</span> -&gt; 1, <span class="s">&quot;log&quot;</span> -&gt; 1, <span class="s">&quot;sin&quot;</span> -&gt; 1, <span class="s">&quot;cos&quot;</span> -&gt; 1|&gt;;
+ops = &lt;|<span class="s">&quot;add&quot;</span> -&gt; Plus, <span class="s">&quot;sub&quot;</span> -&gt; Subtract, <span class="s">&quot;mul&quot;</span> -&gt; Times, <span class="s">&quot;div&quot;</span> -&gt; Divide, <span class="s">&quot;pow&quot;</span> -&gt; Power, <span class="s">&quot;exp&quot;</span> -&gt; Exp, <span class="s">&quot;log&quot;</span> -&gt; Log, <span class="s">&quot;sin&quot;</span> -&gt; Sin, <span class="s">&quot;cos&quot;</span> -&gt; Cos|&gt;;
+intTokens[n_Integer] := Join[{If[n &gt;= 0, <span class="s">&quot;INT+&quot;</span>, <span class="s">&quot;INT-&quot;</span>]}, Characters@IntegerString[Abs[n]]];
+<span class="c">(* Wolfram expression -&gt; prefix tokens; long sums and products become right-nested binary nodes; Exp[a] is E^a inside Wolfram *)</span>
+prefixOf[e_Integer] := intTokens[e];
+prefixOf[Rational[p_, q_]] := Join[{<span class="s">&quot;div&quot;</span>}, intTokens[p], intTokens[q]];
+prefixOf[\[FormalX]] := {<span class="s">&quot;x&quot;</span>};
+prefixOf[E] := {<span class="s">&quot;E&quot;</span>};
+prefixOf[Power[E, a_]] := Prepend[prefixOf[a], <span class="s">&quot;exp&quot;</span>];
+prefixOf[(h : Plus | Times)[a_, b_, c__]] := Join[{If[h === Plus, <span class="s">&quot;add&quot;</span>, <span class="s">&quot;mul&quot;</span>]}, prefixOf[a], prefixOf[h[b, c]]];
+prefixOf[Plus[a_, b_]] := Join[{<span class="s">&quot;add&quot;</span>}, prefixOf[a], prefixOf[b]];
+prefixOf[Times[a_, b_]] := Join[{<span class="s">&quot;mul&quot;</span>}, prefixOf[a], prefixOf[b]];
+prefixOf[Power[a_, b_]] := Join[{<span class="s">&quot;pow&quot;</span>}, prefixOf[a], prefixOf[b]];
+prefixOf[(f : Log | Sin | Cos)[a_]] := Prepend[prefixOf[a], ToLowerCase@SymbolName[f]];
+prefixOf[_] := {<span class="s">&quot;&lt;unk&gt;&quot;</span>};
+<span class="c">(* prefix tokens -&gt; expression, reading left to right; $Failed unless the tokens are exactly one tree *)</span>
+fromPrefix[tokens_List] := Module[{pos = 1, rec, r},
+   rec[] := Module[{t}, If[pos &gt; Length[tokens], Throw[$Failed, tag]]; t = tokens[[pos++]];
+     Which[KeyExistsQ[arity, t], ops[t] @@ Table[rec[], arity[t]],
+      t === <span class="s">&quot;x&quot;</span>, \[FormalX], t === <span class="s">&quot;E&quot;</span>, E,
+      t === <span class="s">&quot;INT+&quot;</span> || t === <span class="s">&quot;INT-&quot;</span>, Module[{ds = {}},
+        While[pos &lt;= Length[tokens] &amp;&amp; StringMatchQ[tokens[[pos]], DigitCharacter], AppendTo[ds, tokens[[pos++]]]];
+        If[ds === {}, Throw[$Failed, tag]]; If[t === <span class="s">&quot;INT-&quot;</span>, -1, 1] FromDigits[StringJoin[ds]]],
+      True, Throw[$Failed, tag]]];
+   r = Quiet@Catch[rec[], tag]; If[r === $Failed || pos &lt;= Length[tokens], $Failed, r]];
+validQ[tokens_List] := fromPrefix[tokens] =!= $Failed;
+<span class="c">(* the counter of §3: how many subtrees are still owed after each token *)</span>
+owed[tokens_List] := Module[{keep = {}, inInt = False},       <span class="c">(* the digits after INT+ or INT- belong to that integer *)</span>
+   Do[If[! (inInt &amp;&amp; StringMatchQ[t, DigitCharacter]), AppendTo[keep, t]];
+    inInt = MemberQ[{<span class="s">&quot;INT+&quot;</span>, <span class="s">&quot;INT-&quot;</span>}, t] || (inInt &amp;&amp; StringMatchQ[t, DigitCharacter]), {t, tokens}];
+   FoldList[#1 + Lookup[arity, #2, 0] - 1 &amp;, 1, keep]];
+<span class="c">(* counting (§4): e empty slots, n internal nodes still to place *)</span>
+nTrees[_, 0] = 1; nTrees[0, n_ /; n &gt; 0] = 0;
+nTrees[e_, n_] := nTrees[e, n] = nTrees[e - 1, n] + nTrees[e, n - 1] + nTrees[e + 1, n - 1];
+nBin[_, 0] = 1; nBin[0, n_ /; n &gt; 0] = 0;
+nBin[e_, n_] := nBin[e, n] = nBin[e - 1, n] + nBin[e + 1, n - 1];
+allTrees[0] = {{0}};
+allTrees[n_] := allTrees[n] = Join[Prepend[#, 1] &amp; /@ allTrees[n - 1],
+    Flatten[Table[Join[{2}, l, r], {i, 0, n - 1}, {l, allTrees[i]}, {r, allTrees[n - 1 - i]}], 2]];
+schroeder[0] = 1; schroeder[1] = 2;
+schroeder[n_] := schroeder[n] = (3 (2 n - 1) schroeder[n - 1] - (n - 2) schroeder[n - 2])/(n + 1);
+weight[t_List, {L_, p1_, p2_}] := L^Count[t, 0] p1^Count[t, 1] p2^Count[t, 2];
+Eexpr[0, {L_, p1_, p2_}] := L; Eexpr[1, {L_, p1_, p2_}] := p1 L + p2 L^2;
+Eexpr[n_, w : {L_, p1_, p2_}] := Eexpr[n, w] = ((p1 + 2 L p2) (2 n - 1) Eexpr[n - 1, w] - p1^2 (n - 2) Eexpr[n - 2, w])/(n + 1);
+Eprinted[0, {L_, p1_, p2_}] := L; Eprinted[1, {L_, p1_, p2_}] := p1 L + p2 L^2;
+Eprinted[n_, w : {L_, p1_, p2_}] := Eprinted[n, w] = ((p1 + 2 L p2) (2 n - 1) Eprinted[n - 1, w] - p1 (n - 2) Eprinted[n - 2, w])/(n + 1);
+<span class="c">(* sampling (§5): Algorithm 2 (unary-binary) and Algorithm 1 (binary) of the paper&#x27;s Appendix C *)</span>
+choices[e_, n_] := Flatten[Table[{{k, 1} -&gt; nTrees[e - k, n - 1], {k, 2} -&gt; nTrees[e - k + 1, n - 1]}, {k, 0, e - 1}], 1];
+randomTree[n0_Integer] := Module[{e = 1, n = n0, ch, k, a, out = {}},
+   While[n &gt; 0, ch = choices[e, n]; {k, a} = RandomChoice[Values[ch] -&gt; Keys[ch]];
+    out = Join[out, ConstantArray[0, k], {a}]; e = If[a == 1, e - k, e - k + 1]; n--];
+   Join[out, ConstantArray[0, e]]];
+randomBinaryTree[n0_Integer] := Module[{e = 1, n = n0, ks, k, out = {}},
+   While[n &gt; 0, ks = Range[0, e - 1]; k = RandomChoice[(nBin[e - # + 1, n - 1] &amp; /@ ks) -&gt; ks];
+    out = Join[out, ConstantArray[0, k], {2}]; e = e - k + 1; n--];
+   Join[out, ConstantArray[0, e]]];
+naiveTree[0] := {0};
+naiveTree[n_Integer] := If[RandomReal[] &lt; 0.45, With[{m = RandomInteger[{0, n - 1}]}, Join[{2}, naiveTree[m], naiveTree[n - 1 - m]]], Prepend[naiveTree[n - 1], 1]];
+uniformP[samples_, all_] := Module[{c = Lookup[Counts[samples], all, 0], ex = Length[samples]/Length[all]},
+   1 - CDF[ChiSquareDistribution[Length[all] - 1], Total[(c - ex)^2/ex]]];
+decorate[t_List] := Flatten[Switch[#, 2, RandomChoice[{<span class="s">&quot;add&quot;</span>, <span class="s">&quot;sub&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;div&quot;</span>}], 1, RandomChoice[{<span class="s">&quot;exp&quot;</span>, <span class="s">&quot;log&quot;</span>, <span class="s">&quot;sin&quot;</span>, <span class="s">&quot;cos&quot;</span>}],
+      0, If[RandomReal[] &lt; 0.5, <span class="s">&quot;x&quot;</span>, intTokens[RandomChoice[{-5, -4, -3, -2, -1, 1, 2, 3, 4, 5}]]]] &amp; /@ t];
+randomExpr[n_Integer] := fromPrefix[decorate[randomTree[n]]];
+<span class="c">(* data (§6) and checking (§7) *)</span>
+goodQ[e_] := FreeQ[e, Complex | DirectedInfinity | Indeterminate | $Failed | Integrate] &amp;&amp; ! FreeQ[e, \[FormalX]] &amp;&amp;
+   With[{t = prefixOf[e]}, FreeQ[t, <span class="s">&quot;&lt;unk&gt;&quot;</span>] &amp;&amp; Length[t] &lt;= 40];
+bwd[] := Module[{f, df}, Do[f = randomExpr[RandomInteger[{1, 4}]];
+    If[goodQ[f], df = TimeConstrained[Quiet@Simplify[D[f, \[FormalX]]], 1, $Failed]; If[goodQ[df], Return[{df, f}, Module]]], {300}]; $Failed];
+fwd[] := Module[{f, F}, Do[f = randomExpr[RandomInteger[{1, 4}]];
+    If[goodQ[f], F = TimeConstrained[Quiet@Integrate[f, \[FormalX]], 1, $Failed]; If[goodQ[F], Return[{f, F}, Module]]], {300}]; $Failed];
+lookup[table_, p_] := Module[{r}, Do[r = Quiet@Simplify[p/q[[1]]];
+    If[FreeQ[r, \[FormalX]] &amp;&amp; FreeQ[r, Indeterminate | DirectedInfinity], Return[r q[[2]], Module]], {q, table}]; $Failed];
+ibpRound[table_, pool_] := Module[{new = table, known},
+   Do[If[F =!= G, known = lookup[new, Simplify[D[F, \[FormalX]] G]];
+     If[known =!= $Failed, With[{p = Simplify[F D[G, \[FormalX]]], s = Simplify[F G - known]}, If[lookup[new, p] === $Failed, AppendTo[new, {p, s}]]]]],
+    {F, pool}, {G, pool}]; new];
+verifiedQ[problem_, tokens_List] := With[{F = fromPrefix[tokens]}, F =!= $Failed &amp;&amp; TrueQ[Quiet@Simplify[D[F, \[FormalX]] - problem] === 0]];
+<span class="c">(* drawing a prefix sequence as its tree *)</span>
+treeGraph[tokens_List] := Module[{pos = 0, edges = {}, rec},
+   rec[] := Module[{me = ++pos, t = tokens[[pos]], k}, Do[k = rec[]; AppendTo[edges, me -&gt; k], Lookup[arity, t, 0]]; me];
+   rec[]; Graph[Range[Length[tokens]], edges, VertexLabels -&gt; Table[i -&gt; Placed[Style[tokens[[i]], 13], Center], {i, Length[tokens]}],
+    VertexSize -&gt; 0.45, VertexStyle -&gt; RGBColor[1, 0.93, 0.85], GraphLayout -&gt; {<span class="s">&quot;LayeredEmbedding&quot;</span>, <span class="s">&quot;RootVertex&quot;</span> -&gt; 1}, ImageSize -&gt; 300]];
+SeedRandom[2019];</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit2_symbolic_data.py, §1</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">import math
+import random
+import signal
+from collections import Counter
+from fractions import Fraction
+from functools import lru_cache
+
+import sympy as sp
+
+x = sp.Symbol(<span class="s">&quot;x&quot;</span>, real=True)   <span class="c"># real, so that log(exp(x)) is x, as the problems intend</span>
+random.seed(2019)
+
+
+def show(label, value, notebook=None):
+    print(<span class="s">f&quot;  {label}: {value}&quot;</span> + (<span class="s">f&quot;   (notebook: {notebook})&quot;</span> if notebook is not None else <span class="s">&quot;&quot;</span>))
+
+ARITY = {<span class="s">&quot;add&quot;</span>: 2, <span class="s">&quot;sub&quot;</span>: 2, <span class="s">&quot;mul&quot;</span>: 2, <span class="s">&quot;div&quot;</span>: 2, <span class="s">&quot;pow&quot;</span>: 2, <span class="s">&quot;exp&quot;</span>: 1, <span class="s">&quot;log&quot;</span>: 1, <span class="s">&quot;sin&quot;</span>: 1, <span class="s">&quot;cos&quot;</span>: 1}
+OPS = {<span class="s">&quot;add&quot;</span>: lambda a, b: a + b, <span class="s">&quot;sub&quot;</span>: lambda a, b: a - b, <span class="s">&quot;mul&quot;</span>: lambda a, b: a * b, <span class="s">&quot;div&quot;</span>: lambda a, b: a / b,
+       <span class="s">&quot;pow&quot;</span>: lambda a, b: a ** b, <span class="s">&quot;exp&quot;</span>: sp.exp, <span class="s">&quot;log&quot;</span>: sp.log, <span class="s">&quot;sin&quot;</span>: sp.sin, <span class="s">&quot;cos&quot;</span>: sp.cos}
+
+
+def int_tokens(n):
+    return [<span class="s">&quot;INT+&quot;</span> if n &gt;= 0 else <span class="s">&quot;INT-&quot;</span>] + list(str(abs(n)))
+
+
+def prefix_of(e):
+    <span class="c">&quot;&quot;&quot;SymPy expression -&gt; prefix tokens. Long sums and products become right-nested binary nodes.&quot;&quot;&quot;</span>
+    if e == x:
+        return [<span class="s">&quot;x&quot;</span>]
+    if e == sp.E:
+        return [<span class="s">&quot;E&quot;</span>]
+    if isinstance(e, sp.Integer):
+        return int_tokens(int(e))
+    if isinstance(e, sp.Rational):
+        return [<span class="s">&quot;div&quot;</span>] + int_tokens(int(e.p)) + int_tokens(int(e.q))
+    if isinstance(e, (sp.Add, sp.Mul)):
+        head, args = (<span class="s">&quot;add&quot;</span> if isinstance(e, sp.Add) else <span class="s">&quot;mul&quot;</span>), list(e.args)
+        out = []
+        for a in args[:-1]:
+            out += [head] + prefix_of(a)
+        return out + prefix_of(args[-1])
+    if isinstance(e, sp.Pow):
+        return [<span class="s">&quot;pow&quot;</span>] + prefix_of(e.base) + prefix_of(e.exp)
+    for f, name in ((sp.exp, <span class="s">&quot;exp&quot;</span>), (sp.log, <span class="s">&quot;log&quot;</span>), (sp.sin, <span class="s">&quot;sin&quot;</span>), (sp.cos, <span class="s">&quot;cos&quot;</span>)):
+        if isinstance(e, f):
+            return [name] + prefix_of(e.args[0])
+    return [<span class="s">&quot;&lt;unk&gt;&quot;</span>]
+
+
+class Bad(Exception):
+    pass
+
+
+def from_prefix(tokens):
+    <span class="c">&quot;&quot;&quot;Prefix tokens -&gt; expression, reading left to right; None unless the tokens are exactly one tree.&quot;&quot;&quot;</span>
+    pos = 0
+
+    def rec():
+        nonlocal pos
+        if pos &gt;= len(tokens):
+            raise Bad
+        t = tokens[pos]
+        pos += 1
+        if t in ARITY:
+            return OPS[t](*[rec() for _ in range(ARITY[t])])
+        if t == <span class="s">&quot;x&quot;</span>:
+            return x
+        if t == <span class="s">&quot;E&quot;</span>:
+            return sp.E
+        if t in (<span class="s">&quot;INT+&quot;</span>, <span class="s">&quot;INT-&quot;</span>):
+            ds = <span class="s">&quot;&quot;</span>
+            while pos &lt; len(tokens) and tokens[pos].isdigit():
+                ds += tokens[pos]
+                pos += 1
+            if not ds:
+                raise Bad
+            return sp.Integer(int(ds) * (-1 if t == <span class="s">&quot;INT-&quot;</span> else 1))
+        raise Bad
+
+    try:
+        r = rec()
+    except (Bad, ZeroDivisionError):
+        return None
+    return r if pos == len(tokens) else None
+
+
+def valid(tokens):
+    return from_prefix(tokens) is not None
+
+
+def owed(tokens):
+    <span class="c">&quot;&quot;&quot;The counter of §3: subtrees still owed after each token (digits belong to their integer).&quot;&quot;&quot;</span>
+    keep, in_int = [], False
+    for t in tokens:
+        if not (in_int and t.isdigit()):
+            keep.append(t)
+        in_int = t in (<span class="s">&quot;INT+&quot;</span>, <span class="s">&quot;INT-&quot;</span>) or (in_int and t.isdigit())
+    out = [1]
+    for t in keep:
+        out.append(out[-1] + ARITY.get(t, 0) - 1)
+    return out
+
+
+@lru_cache(None)
+def n_trees(e, n):
+    <span class="c">&quot;&quot;&quot;D(e, n): ways to complete a tree with e empty slots and n internal nodes to place (§4).&quot;&quot;&quot;</span>
+    if n == 0:
+        return 1
+    if e == 0:
+        return 0
+    return n_trees(e - 1, n) + n_trees(e, n - 1) + n_trees(e + 1, n - 1)
+
+
+@lru_cache(None)
+def n_bin(e, n):
+    if n == 0:
+        return 1
+    if e == 0:
+        return 0
+    return n_bin(e - 1, n) + n_bin(e + 1, n - 1)
+
+
+@lru_cache(None)
+def all_trees(n):
+    <span class="c">&quot;&quot;&quot;Every unary–binary tree with n internal nodes, in prefix: 0 leaf, 1 unary, 2 binary.&quot;&quot;&quot;</span>
+    if n == 0:
+        return ((0,),)
+    out = [(1,) + t for t in all_trees(n - 1)]
+    for i in range(n):
+        out += [(2,) + l + r for l in all_trees(i) for r in all_trees(n - 1 - i)]
+    return tuple(out)
+
+
+@lru_cache(None)
+def schroeder(n):
+    if n &lt; 2:
+        return (1, 2)[n]
+    return (3 * (2 * n - 1) * schroeder(n - 1) - (n - 2) * schroeder(n - 2)) // (n + 1)
+
+
+def catalan(n):
+    return math.comb(2 * n, n) // (n + 1)
+
+
+def weight(t, w):
+    L, p1, p2 = w
+    return L ** t.count(0) * p1 ** t.count(1) * p2 ** t.count(2)
+
+
+@lru_cache(None)
+def e_expr(n, w, printed=False):
+    <span class="c">&quot;&quot;&quot;Expressions with n internal nodes: Equation 2 corrected (p1²), or as printed (p1).&quot;&quot;&quot;</span>
+    L, p1, p2 = w
+    if n == 0:
+        return Fraction(L)
+    if n == 1:
+        return Fraction(p1 * L + p2 * L * L)
+    last = p1 if printed else p1 * p1
+    return ((p1 + 2 * L * p2) * (2 * n - 1) * e_expr(n - 1, w, printed) - last * (n - 2) * e_expr(n - 2, w, printed)) / (n + 1)
+
+
+def choices(e, n):
+    <span class="c">&quot;&quot;&quot;The weights of Algorithm 2&#x27;s next choice (position k, arity a).&quot;&quot;&quot;</span>
+    out = {}
+    for k in range(e):
+        out[(k, 1)] = n_trees(e - k, n - 1)
+        out[(k, 2)] = n_trees(e - k + 1, n - 1)
+    return out
+
+
+def random_tree(n):
+    <span class="c">&quot;&quot;&quot;Algorithm 2 of Appendix C: a uniform unary–binary tree with n internal nodes.&quot;&quot;&quot;</span>
+    e, out = 1, []
+    while n &gt; 0:
+        ch = choices(e, n)
+        k, a = random.choices(list(ch), weights=list(ch.values()))[0]
+        out += [0] * k + [a]
+        e = e - k if a == 1 else e - k + 1
+        n -= 1
+    return tuple(out + [0] * e)
+
+
+def random_binary_tree(n):
+    <span class="c">&quot;&quot;&quot;Algorithm 1: a uniform binary tree.&quot;&quot;&quot;</span>
+    e, out = 1, []
+    while n &gt; 0:
+        ks = list(range(e))
+        k = random.choices(ks, weights=[n_bin(e - k + 1, n - 1) for k in ks])[0]
+        out += [0] * k + [2]
+        e = e - k + 1
+        n -= 1
+    return tuple(out + [0] * e)
+
+
+def naive_tree(n):
+    if n == 0:
+        return (0,)
+    if random.random() &lt; 0.45:
+        m = random.randint(0, n - 1)
+        return (2,) + naive_tree(m) + naive_tree(n - 1 - m)
+    return (1,) + naive_tree(n - 1)
+
+
+def chi2_sf(stat, k):
+    <span class="c">&quot;&quot;&quot;P(χ² with k degrees of freedom &gt; stat), by the series for the regularised gamma function.&quot;&quot;&quot;</span>
+    a, z = k / 2, stat / 2
+    if z == 0:
+        return 1.0
+    term = total = 1 / a
+    i = 0
+    while abs(term) &gt; 1e-16 * abs(total):
+        i += 1
+        term *= z / (a + i)
+        total += term
+    return max(0.0, 1 - total * math.exp(-z + a * math.log(z) - math.lgamma(a)))
+
+
+def uniform_p(samples, everything):
+    c = Counter(samples)
+    ex = len(samples) / len(everything)
+    return chi2_sf(sum((c[t] - ex) ** 2 / ex for t in everything), len(everything) - 1)
+
+
+def decorate(t):
+    out = []
+    for s in t:
+        if s == 2:
+            out.append(random.choice([<span class="s">&quot;add&quot;</span>, <span class="s">&quot;sub&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;div&quot;</span>]))
+        elif s == 1:
+            out.append(random.choice([<span class="s">&quot;exp&quot;</span>, <span class="s">&quot;log&quot;</span>, <span class="s">&quot;sin&quot;</span>, <span class="s">&quot;cos&quot;</span>]))
+        else:
+            out += [<span class="s">&quot;x&quot;</span>] if random.random() &lt; 0.5 else int_tokens(random.choice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]))
+    return out
+
+
+def random_expr(n):
+    return from_prefix(decorate(random_tree(n)))
+
+
+class TimeUp(Exception):
+    pass
+
+
+def within(seconds, f, *args):
+    <span class="c">&quot;&quot;&quot;f(*args), or None if it takes longer than the given seconds (Unix only).&quot;&quot;&quot;</span>
+    def alarm(*_):
+        raise TimeUp
+    old = signal.signal(signal.SIGALRM, alarm)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        return f(*args)
+    except (TimeUp, Exception):
+        return None
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+
+def good(e):
+    if e is None or e.has(sp.I, sp.zoo, sp.oo, -sp.oo, sp.nan, sp.Integral) or not e.has(x):
+        return False
+    t = prefix_of(e)
+    return <span class="s">&quot;&lt;unk&gt;&quot;</span> not in t and len(t) &lt;= 40
+
+
+def bwd():
+    <span class="c">&quot;&quot;&quot;Backward generation: draw F, differentiate it; the pair is (F′, F).&quot;&quot;&quot;</span>
+    for _ in range(300):
+        f = random_expr(random.randint(1, 4))
+        if good(f):
+            df = within(1, lambda: sp.simplify(sp.diff(f, x)))
+            if good(df):
+                return df, f
+    return None
+
+
+def fwd():
+    <span class="c">&quot;&quot;&quot;Forward generation: draw f and ask SymPy for its integral within one second.&quot;&quot;&quot;</span>
+    for _ in range(300):
+        f = random_expr(random.randint(1, 4))
+        if good(f):
+            F = within(1, sp.integrate, f, x)
+            if good(F):
+                return f, F
+    return None
+
+
+def lookup(table, p):
+    for prob, sol in table:
+        r = within(2, sp.simplify, p / prob)
+        if r is not None and not r.has(x) and r.is_finite:
+            return r * sol
+    return None
+
+
+def ibp_round(table, pool):
+    <span class="c">&quot;&quot;&quot;Integration by parts: if ∫F′G is known, then ∫FG′ = FG − ∫F′G.&quot;&quot;&quot;</span>
+    new = list(table)
+    for F in pool:
+        for G in pool:
+            if F != G:
+                known = lookup(new, sp.simplify(sp.diff(F, x) * G))
+                if known is not None:
+                    p, s = sp.simplify(F * sp.diff(G, x)), sp.simplify(F * G - known)
+                    if lookup(new, p) is None:
+                        new.append((p, s))
+    return new
+
+
+def verified(problem, tokens):
+    <span class="c">&quot;&quot;&quot;Accept a hypothesis only if its derivative equals the problem.&quot;&quot;&quot;</span>
+    F = from_prefix(tokens)
+    return F is not None and sp.simplify(sp.diff(F, x) - problem) == 0
+
+
+def tree_text(tokens):
+    <span class="c">&quot;&quot;&quot;A prefix sequence drawn as an indented tree (the notebook draws it as a graph).&quot;&quot;&quot;</span>
+    pos, lines = 0, []
+
+    def rec(depth):
+        nonlocal pos
+        t = tokens[pos]
+        pos += 1
+        lines.append(<span class="s">&quot;    &quot;</span> + <span class="s">&quot;  &quot;</span> * depth + t)
+        for _ in range(ARITY.get(t, 0)):
+            rec(depth + 1)
+    rec(0)
+    return <span class="s">&quot;\n&quot;</span>.join(lines)</pre></div></div><h2 id="sec-2">2. The idea: mathematics as translation</h2><p class="sec-link"><a href="02-symbolic-data.html#mathematics-as-translation">Read §2 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §2</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">treeGraph[{<span class="s">&quot;add&quot;</span>, <span class="s">&quot;2&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;3&quot;</span>, <span class="s">&quot;add&quot;</span>, <span class="s">&quot;5&quot;</span>, <span class="s">&quot;2&quot;</span>}]</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit2_symbolic_data.py, §2</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§2  Mathematics as translation: add 2 mul 3 add 5 2 as a tree&quot;</span>)
+print(tree_text([<span class="s">&quot;add&quot;</span>, <span class="s">&quot;2&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;3&quot;</span>, <span class="s">&quot;add&quot;</span>, <span class="s">&quot;5&quot;</span>, <span class="s">&quot;2&quot;</span>]))</pre></div></div><h2 id="sec-3">3. Prefix notation</h2><p class="sec-link"><a href="02-symbolic-data.html#prefix-notation">Read §3 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §3</small></div><div class="cell"><div class="sub">3.1 Worked by hand: reading a prefix sequence</div><button class="copy" type="button">Copy</button><pre class="wl">owed[{<span class="s">&quot;add&quot;</span>, <span class="s">&quot;2&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;3&quot;</span>, <span class="s">&quot;add&quot;</span>, <span class="s">&quot;5&quot;</span>, <span class="s">&quot;2&quot;</span>}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{validQ[{<span class="s">&quot;add&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;INT+&quot;</span>, <span class="s">&quot;3&quot;</span>}], validQ[{<span class="s">&quot;add&quot;</span>, <span class="s">&quot;x&quot;</span>}], validQ[{<span class="s">&quot;add&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;x&quot;</span>}], validQ[{<span class="s">&quot;INT+&quot;</span>}]}</pre></div><div class="cell"><div class="sub">3.2 Integers</div><button class="copy" type="button">Copy</button><pre class="wl">{intTokens[-305], fromPrefix[{<span class="s">&quot;INT-&quot;</span>, <span class="s">&quot;3&quot;</span>, <span class="s">&quot;0&quot;</span>, <span class="s">&quot;5&quot;</span>}], intTokens[12]}</pre></div><div class="cell"><div class="sub">3.3 There and back</div><button class="copy" type="button">Copy</button><pre class="wl">examples = {3 \[FormalX]^2 Cos[2 \[FormalX]], Exp[\[FormalX]] Log[1 + \[FormalX]] - \[FormalX]/7, Sin[\[FormalX]]^(1/2) + 2^\[FormalX]};
+Grid[Prepend[{TraditionalForm[#], Row[prefixOf[#], <span class="s">&quot; &quot;</span>]} &amp; /@ examples, {<span class="s">&quot;expression&quot;</span>, <span class="s">&quot;prefix tokens&quot;</span>}], Frame -&gt; All, Alignment -&gt; Left, Background -&gt; {None, {LightGray}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">randoms = Select[Table[randomExpr[RandomInteger[{1, 6}]], 300], # =!= $Failed &amp;&amp; FreeQ[prefixOf[#], <span class="s">&quot;&lt;unk&gt;&quot;</span>] &amp;];
+{AllTrue[examples, fromPrefix[prefixOf[#]] === # &amp;], Length[randoms], AllTrue[randoms, fromPrefix[prefixOf[#]] === # &amp;]}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit2_symbolic_data.py, §3</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§3  Prefix notation&quot;</span>)
+show(<span class="s">&quot;counter&quot;</span>, owed([<span class="s">&quot;add&quot;</span>, <span class="s">&quot;2&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;3&quot;</span>, <span class="s">&quot;add&quot;</span>, <span class="s">&quot;5&quot;</span>, <span class="s">&quot;2&quot;</span>]), <span class="s">&quot;{1, 2, 1, 2, 1, 2, 1, 0}&quot;</span>)
+show(<span class="s">&quot;valid?&quot;</span>, [valid(t) for t in ([<span class="s">&quot;add&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;INT+&quot;</span>, <span class="s">&quot;3&quot;</span>], [<span class="s">&quot;add&quot;</span>, <span class="s">&quot;x&quot;</span>], [<span class="s">&quot;add&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;x&quot;</span>], [<span class="s">&quot;INT+&quot;</span>])],
+     <span class="s">&quot;True, False, False, False&quot;</span>)
+show(<span class="s">&quot;integers&quot;</span>, (int_tokens(-305), from_prefix([<span class="s">&quot;INT-&quot;</span>, <span class="s">&quot;3&quot;</span>, <span class="s">&quot;0&quot;</span>, <span class="s">&quot;5&quot;</span>]), int_tokens(12)), <span class="s">&quot;INT- 3 0 5; −305; INT+ 1 2&quot;</span>)
+examples = [3 * x ** 2 * sp.cos(2 * x), sp.exp(x) * sp.log(1 + x) - x / 7, sp.sqrt(sp.sin(x)) + 2 ** x]
+for e in examples:
+    print(<span class="s">f&quot;    {str(e):&lt;28} {&#x27; &#x27;.join(prefix_of(e))}&quot;</span>)
+randoms = [e for e in (random_expr(random.randint(1, 6)) for _ in range(300)) if e is not None and <span class="s">&quot;&lt;unk&gt;&quot;</span> not in prefix_of(e)]
+show(<span class="s">&quot;prefix and back: 3 examples; random expressions&quot;</span>, (all(from_prefix(prefix_of(e)) == e for e in examples),
+     <span class="s">f&quot;{sum(from_prefix(prefix_of(e)) == e for e in randoms)} of {len(randoms)}&quot;</span>), <span class="s">&quot;True; 276 of 276&quot;</span>)</pre></div></div><h2 id="sec-4">4. Counting trees and expressions</h2><p class="sec-link"><a href="02-symbolic-data.html#counting-trees-and-expressions">Read §4 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §4</small></div><div class="cell"><div class="sub">4.1 Worked by hand: the six trees with two internal nodes</div><button class="copy" type="button">Copy</button><pre class="wl">{allTrees[2], nTrees[1, 2], nTrees[1, 1], nTrees[2, 1]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">Grid[Prepend[Table[{n, CatalanNumber[n], nBin[1, n], schroeder[n], nTrees[1, n], Length[allTrees[n]]}, {n, 0, 7}],
+   {<span class="s">&quot;n&quot;</span>, <span class="s">&quot;Catalan Cₙ&quot;</span>, <span class="s">&quot;binary D(1, n)&quot;</span>, <span class="s">&quot;Schröder Sₙ (Eq. 1)&quot;</span>, <span class="s">&quot;D(1, n)&quot;</span>, <span class="s">&quot;trees listed&quot;</span>}], Frame -&gt; All, Background -&gt; {None, {LightGray}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{AllTrue[Range[0, 12], nBin[1, #] == CatalanNumber[#] &amp;], AllTrue[Range[0, 12], nTrees[1, #] == schroeder[#] &amp;], AllTrue[Range[0, 7], Length[allTrees[#]] == nTrees[1, #] &amp;]}</pre></div><div class="cell"><div class="sub">4.2 Counting expressions, and a correction to Equation 2</div><button class="copy" type="button">Copy</button><pre class="wl">w = {4, 3, 2};
+Grid[Prepend[Table[{n, Total[weight[#, w] &amp; /@ allTrees[n]], Eexpr[n, w], Eprinted[n, w]}, {n, 0, 6}],
+   {<span class="s">&quot;n&quot;</span>, <span class="s">&quot;counted (L = 4, p₁ = 3, p₂ = 2)&quot;</span>, <span class="s">&quot;corrected Eq. 2&quot;</span>, <span class="s">&quot;Eq. 2 as printed&quot;</span>}], Frame -&gt; All, Background -&gt; {None, {LightGray}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{AllTrue[Range[0, 6], Function[n, Eexpr[n, w] == Total[weight[#, w] &amp; /@ allTrees[n]]]],
+ Eprinted[2, w] == Eexpr[2, w], Eprinted[3, w] != Eexpr[3, w],
+ AllTrue[Range[0, 10], Eprinted[#, {5, 1, 3}] == Eexpr[#, {5, 1, 3}] &amp;]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">paper = {11, 15, 4};
+ListLogPlot[{Table[CatalanNumber[n], {n, 1, 15}], Table[schroeder[n], {n, 1, 15}], Table[Eexpr[n, paper], {n, 1, 15}]},
+ Joined -&gt; True, PlotMarkers -&gt; Automatic, PlotStyle -&gt; {GrayLevel[0.5], RGBColor[0.18, 0.36, 0.78], RGBColor[0.98, 0.56, 0.17]},
+ PlotLegends -&gt; {<span class="s">&quot;binary trees Cₙ&quot;</span>, <span class="s">&quot;unary–binary trees Sₙ&quot;</span>, <span class="s">&quot;expressions, L = 11, p₁ = 15, p₂ = 4&quot;</span>},
+ Frame -&gt; True, FrameLabel -&gt; {<span class="s">&quot;internal nodes n&quot;</span>, <span class="s">&quot;number&quot;</span>}, PlotLabel -&gt; <span class="s">&quot;How fast the problem space grows&quot;</span>, ImageSize -&gt; 480, ImagePadding -&gt; {{60, 10}, {40, 30}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{N[Eexpr[15, paper], 3], Floor[Log10[Eexpr[15, paper]]]}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit2_symbolic_data.py, §4</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§4  Counting&quot;</span>)
+show(<span class="s">&quot;trees with 2 internal nodes; D(1,2), D(1,1), D(2,1)&quot;</span>, (all_trees(2), n_trees(1, 2), n_trees(1, 1), n_trees(2, 1)), <span class="s">&quot;6 trees; 6, 2, 4&quot;</span>)
+print(<span class="s">&quot;    n  Catalan  binary D(1,n)  Schröder  D(1,n)  listed&quot;</span>)
+for n in range(8):
+    print(<span class="s">f&quot;    {n}  {catalan(n):&gt;7}  {n_bin(1, n):&gt;13}  {schroeder(n):&gt;8}  {n_trees(1, n):&gt;6}  {len(all_trees(n)):&gt;6}&quot;</span>)
+show(<span class="s">&quot;D(1,n) = Cₙ, = Sₙ (n ≤ 12), = listed (n ≤ 7)&quot;</span>, (all(n_bin(1, n) == catalan(n) for n in range(13)),
+     all(n_trees(1, n) == schroeder(n) for n in range(13)), all(len(all_trees(n)) == n_trees(1, n) for n in range(8))), <span class="s">&quot;True, True, True&quot;</span>)
+w = (4, 3, 2)
+print(<span class="s">&quot;    n  counted  corrected Eq.2  printed Eq.2   (L = 4, p1 = 3, p2 = 2)&quot;</span>)
+for n in range(7):
+    print(<span class="s">f&quot;    {n}  {sum(weight(t, w) for t in all_trees(n)):&gt;7}  {e_expr(n, w):&gt;14}  {e_expr(n, w, True):&gt;12}&quot;</span>)
+show(<span class="s">&quot;corrected = count; printed = at n=2, ≠ at n=3; printed right for p1 = 1&quot;</span>,
+     (all(e_expr(n, w) == sum(weight(t, w) for t in all_trees(n)) for n in range(7)), e_expr(2, w, True) == e_expr(2, w),
+      e_expr(3, w, True) != e_expr(3, w), all(e_expr(n, (5, 1, 3), True) == e_expr(n, (5, 1, 3)) for n in range(11))), <span class="s">&quot;True, True, True, True&quot;</span>)
+E15 = e_expr(15, (11, 15, 4))
+show(<span class="s">&quot;E₁₅ for the paper&#x27;s L = 11, p1 = 15, p2 = 4&quot;</span>, <span class="s">f&quot;{float(E15):.3g}&quot;</span>, <span class="s">&quot;5.43 × 10³³&quot;</span>)</pre></div></div><h2 id="sec-5">5. Sampling trees uniformly</h2><p class="sec-link"><a href="02-symbolic-data.html#sampling-trees-uniformly">Read §5 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §5</small></div><div class="cell"><div class="sub">5.1 Worked by hand: the first choice for n = 2</div><button class="copy" type="button">Copy</button><pre class="wl">choices[1, 2]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">all3 = allTrees[3]; good = Table[randomTree[3], 22000]; naive = Table[naiveTree[3], 22000];
+freq[s_] := Lookup[Counts[s], all3, 0];
+Column[Table[BarChart[freq[d[[1]]], ChartStyle -&gt; d[[2]], PlotRange -&gt; {0, 4000}, Frame -&gt; True,
+   FrameLabel -&gt; {<span class="s">&quot;the 22 trees with 3 internal nodes&quot;</span>, <span class="s">&quot;count&quot;</span>}, PlotLabel -&gt; d[[3]], ImageSize -&gt; 480, ImagePadding -&gt; {{60, 10}, {40, 30}}],
+  {d, {{good, RGBColor[0.98, 0.56, 0.17], <span class="s">&quot;Algorithm 2 (uniform): 22,000 samples&quot;</span>}, {naive, GrayLevel[0.55], <span class="s">&quot;naive generator: 22,000 samples&quot;</span>}}}]]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{Union[good] == Sort[all3], uniformP[good, all3] &gt; 0.001, uniformP[naive, all3] &lt; 10^-6, Min[freq[naive]], Max[freq[naive]]}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">b4 = Select[allTrees[4], FreeQ[#, 1] &amp;]; s4 = Table[randomBinaryTree[4], 14000];
+{Length[b4], Union[s4] == Sort[b4], uniformP[s4, b4] &gt; 0.001}</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">Column[TraditionalForm /@ Table[randomExpr[4], 3]]</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit2_symbolic_data.py, §5</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§5  Sampling&quot;</span>)
+show(<span class="s">&quot;first choice for n = 2&quot;</span>, choices(1, 2), <span class="s">&quot;{0, 1} → 2, {0, 2} → 4&quot;</span>)
+all3 = all_trees(3)
+good_s = [random_tree(3) for _ in range(22000)]
+naive = [naive_tree(3) for _ in range(22000)]
+cn = Counter(naive)
+show(<span class="s">&quot;Algorithm 2: all 22 trees; uniform (p &gt; 0.001); naive not (p &lt; 1e-6)&quot;</span>,
+     (set(good_s) == set(all3), uniform_p(good_s, all3) &gt; 0.001, uniform_p(naive, all3) &lt; 1e-6), <span class="s">&quot;True, True, True&quot;</span>)
+show(<span class="s">&quot;naive: rarest, commonest count&quot;</span>, (min(cn[t] for t in all3), max(cn[t] for t in all3)), <span class="s">&quot;314, 3637&quot;</span>)
+b4 = [t for t in all_trees(4) if 1 not in t]
+s4 = [random_binary_tree(4) for _ in range(14000)]
+show(<span class="s">&quot;Algorithm 1 on the binary trees with 4 nodes: count, all reached, uniform&quot;</span>, (len(b4), set(s4) == set(b4), uniform_p(s4, b4) &gt; 0.001), <span class="s">&quot;14, True, True&quot;</span>)
+for _ in range(3):
+    print(<span class="s">&quot;    random expression:&quot;</span>, random_expr(4))</pre></div></div><h2 id="sec-6">6. Making integration data</h2><p class="sec-link"><a href="02-symbolic-data.html#making-integration-data">Read §6 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §6</small></div><div class="cell"><div class="sub">6.1 Worked by hand: integration by parts</div><button class="copy" type="button">Copy</button><pre class="wl">D[\[FormalX] Sin[\[FormalX]] + Cos[\[FormalX]], \[FormalX]] // Simplify</pre></div><div class="cell"><div class="sub">6.2 FWD and BWD</div><button class="copy" type="button">Copy</button><pre class="wl">bwdSet = DeleteCases[Table[bwd[], 60], $Failed]; fwdSet = DeleteCases[Table[fwd[], 30], $Failed];
+len[set_, i_] := N@Mean[Length[prefixOf[#[[i]]]] &amp; /@ set];
+Grid[{{<span class="s">&quot;method&quot;</span>, <span class="s">&quot;pairs&quot;</span>, <span class="s">&quot;mean problem length&quot;</span>, <span class="s">&quot;mean solution length&quot;</span>},
+  {<span class="s">&quot;FWD&quot;</span>, Length[fwdSet], NumberForm[len[fwdSet, 1], 3], NumberForm[len[fwdSet, 2], 3]},
+  {<span class="s">&quot;BWD&quot;</span>, Length[bwdSet], NumberForm[len[bwdSet, 1], 3], NumberForm[len[bwdSet, 2], 3]}}, Frame -&gt; All, Background -&gt; {None, {LightGray}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{AllTrue[bwdSet, verifiedQ[#[[1]], prefixOf[#[[2]]]] &amp;], AllTrue[fwdSet, verifiedQ[#[[1]], prefixOf[#[[2]]]] &amp;], len[bwdSet, 1] &gt; len[bwdSet, 2]}</pre></div><div class="cell"><div class="sub">6.3 IBP from a small table</div><button class="copy" type="button">Copy</button><pre class="wl">pool = {\[FormalX], \[FormalX]^2, \[FormalX]^3, Sin[\[FormalX]], Cos[\[FormalX]], Exp[\[FormalX]]};
+k0 = {D[#, \[FormalX]], #} &amp; /@ pool;
+ibp = Drop[Nest[ibpRound[#, pool] &amp;, k0, 3], Length[k0]];
+Grid[Prepend[{TraditionalForm[#[[1]]], TraditionalForm[#[[2]]]} &amp; /@ Take[ibp, UpTo[10]], {<span class="s">&quot;problem&quot;</span>, <span class="s">&quot;solution found by IBP&quot;</span>}], Frame -&gt; All, Alignment -&gt; Left, Background -&gt; {None, {LightGray}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{Length[ibp], AllTrue[ibp, verifiedQ[#[[1]], prefixOf[#[[2]]]] &amp;], AnyTrue[ibp, FreeQ[Quiet@Simplify[#[[1]]/(\[FormalX]^3 Sin[\[FormalX]])], \[FormalX]] &amp;]}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit2_symbolic_data.py, §6</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§6  Integration data (FWD asks SymPy to integrate, one second at most per try)&quot;</span>)
+show(<span class="s">&quot;d/dx (x sin x + cos x)&quot;</span>, sp.simplify(sp.diff(x * sp.sin(x) + sp.cos(x), x)), <span class="s">&quot;x cos x&quot;</span>)
+bwd_set = [p for p in (bwd() for _ in range(60)) if p]
+fwd_set = [p for p in (fwd() for _ in range(30)) if p]
+
+
+def mean_len(s, i):
+    return round(sum(len(prefix_of(p[i])) for p in s) / len(s), 2)
+
+
+print(<span class="s">f&quot;    FWD  {len(fwd_set)} pairs, mean problem length {mean_len(fwd_set, 0)}, mean solution length {mean_len(fwd_set, 1)}&quot;</span>)
+print(<span class="s">f&quot;    BWD  {len(bwd_set)} pairs, mean problem length {mean_len(bwd_set, 0)}, mean solution length {mean_len(bwd_set, 1)}&quot;</span>)
+print(<span class="s">&quot;    (notebook: FWD 30, 6.57, 12.3; BWD 60, 8.85, 6.78)&quot;</span>)
+show(<span class="s">&quot;all FWD, BWD correct; BWD problems longer&quot;</span>,
+     (all(verified(p, prefix_of(s)) for p, s in bwd_set), all(verified(p, prefix_of(s)) for p, s in fwd_set),
+      mean_len(bwd_set, 0) &gt; mean_len(bwd_set, 1)), <span class="s">&quot;True, True, True&quot;</span>)
+pool = [x, x ** 2, x ** 3, sp.sin(x), sp.cos(x), sp.exp(x)]
+k0 = [(sp.diff(f, x), f) for f in pool]
+table = k0
+for _ in range(3):
+    table = ibp_round(table, pool)
+ibp = table[len(k0):]
+for p, s in ibp:
+    print(<span class="s">f&quot;    ∫ {p} dx = {s}&quot;</span>)
+show(<span class="s">&quot;IBP: new pairs, all correct, includes x³ sin x&quot;</span>,
+     (len(ibp), all(verified(p, prefix_of(s)) for p, s in ibp), any(not sp.simplify(p / (x ** 3 * sp.sin(x))).has(x) for p, _ in ibp)),
+     <span class="s">&quot;9, True, True&quot;</span>)</pre></div></div><h2 id="sec-7">7. Checking answers instead of trusting them</h2><p class="sec-link"><a href="02-symbolic-data.html#checking-answers-instead-of-trusting-them">Read §7 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §7</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">hyps = {{<span class="s">&quot;add&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;sin&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;cos&quot;</span>, <span class="s">&quot;x&quot;</span>}, {<span class="s">&quot;add&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;sin&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;add&quot;</span>, <span class="s">&quot;cos&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;INT+&quot;</span>, <span class="s">&quot;3&quot;</span>}, {<span class="s">&quot;mul&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;sin&quot;</span>, <span class="s">&quot;x&quot;</span>}, {<span class="s">&quot;add&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;sin&quot;</span>}};
+Grid[Prepend[Transpose[{Row[#, <span class="s">&quot; &quot;</span>] &amp; /@ hyps, If[validQ[#], TraditionalForm[fromPrefix[#]], <span class="s">&quot;invalid prefix&quot;</span>] &amp; /@ hyps,
+     verifiedQ[\[FormalX] Cos[\[FormalX]], #] &amp; /@ hyps}], {<span class="s">&quot;hypothesis for ∫ x cos x dx&quot;</span>, <span class="s">&quot;expression&quot;</span>, <span class="s">&quot;verified&quot;</span>}], Frame -&gt; All, Alignment -&gt; Left, Background -&gt; {None, {LightGray}}]</pre></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">verifiedQ[\[FormalX] Cos[\[FormalX]], #] &amp; /@ hyps</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit2_symbolic_data.py, §7</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§7  Checking answers&quot;</span>)
+hyps = [[<span class="s">&quot;add&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;sin&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;cos&quot;</span>, <span class="s">&quot;x&quot;</span>], [<span class="s">&quot;add&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;sin&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;add&quot;</span>, <span class="s">&quot;cos&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;INT+&quot;</span>, <span class="s">&quot;3&quot;</span>],
+        [<span class="s">&quot;mul&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;sin&quot;</span>, <span class="s">&quot;x&quot;</span>], [<span class="s">&quot;add&quot;</span>, <span class="s">&quot;mul&quot;</span>, <span class="s">&quot;x&quot;</span>, <span class="s">&quot;sin&quot;</span>]]
+for h in hyps:
+    print(<span class="s">f&quot;    {&#x27; &#x27;.join(h):&lt;40} {str(from_prefix(h)) if valid(h) else &#x27;invalid prefix&#x27;:&lt;24} {verified(x * sp.cos(x), h)}&quot;</span>)
+show(<span class="s">&quot;verified&quot;</span>, [verified(x * sp.cos(x), h) for h in hyps], <span class="s">&quot;True, True, False, False&quot;</span>)</pre></div></div><h2 id="sec-8">8. Exercises</h2><p class="sec-link"><a href="02-symbolic-data.html#exercises">Read §8 in the write-up</a></p><div class="wl-part"><div class="lang wl">Wolfram Language <small>notebook §8</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="wl">{prefixOf[(\[FormalX] + 1)^2], owed[prefixOf[(\[FormalX] + 1)^2]],
+ {nTrees[1, 3], nTrees[2, 2], nTrees[0, 3]},
+ {Eexpr[3, {2, 2, 1}], Eprinted[3, {2, 2, 1}], Total[weight[#, {2, 2, 1}] &amp; /@ allTrees[3]]},
+ Total[Values@Select[choices[1, 3], #[[1, 2]] == 2 &amp;]]/nTrees[1, 3],
+ {\[FormalX] Exp[\[FormalX]] - Exp[\[FormalX]], Simplify[D[\[FormalX] Exp[\[FormalX]] - Exp[\[FormalX]], \[FormalX]]]}}</pre></div></div><div class="py-part"><div class="lang py">Python <small>unit2_symbolic_data.py, §8</small></div><div class="cell"><button class="copy" type="button">Copy</button><pre class="py">print(<span class="s">&quot;§8  Exercises&quot;</span>)
+t1 = prefix_of((x + 1) ** 2)
+show(<span class="s">&quot;(1) (x + 1)²&quot;</span>, (<span class="s">&quot; &quot;</span>.join(t1), owed(t1)), <span class="s">&quot;pow add INT+ 1 x INT+ 2; 1, 2, 3, 2, 1, 0&quot;</span>)
+show(<span class="s">&quot;(2) D(1,3), D(2,2), D(0,3)&quot;</span>, (n_trees(1, 3), n_trees(2, 2), n_trees(0, 3)), <span class="s">&quot;22, 16, 0&quot;</span>)
+show(<span class="s">&quot;(3) E₃ corrected / printed / counted&quot;</span>, (int(e_expr(3, (2, 2, 1))), int(e_expr(3, (2, 2, 1), True)), sum(weight(t, (2, 2, 1)) for t in all_trees(3))), <span class="s">&quot;352 / 356 / 352&quot;</span>)
+show(<span class="s">&quot;(4) P(root binary), n = 3&quot;</span>, Fraction(sum(v for (k, a), v in choices(1, 3).items() if a == 2), n_trees(1, 3)), <span class="s">&quot;8/11&quot;</span>)
+show(<span class="s">&quot;(5) ∫ x eˣ dx and its derivative&quot;</span>, (x * sp.exp(x) - sp.exp(x), sp.simplify(sp.diff(x * sp.exp(x) - sp.exp(x), x))), <span class="s">&quot;x eˣ − eˣ; x eˣ&quot;</span>)</pre></div></div><nav class="pn"><a href="01-seq2seq-code.html"><small>← Unit 1</small>Reading a sequence, writing a sequence</a><a class="nx" href="03-transformer-code.html"><small>Unit 3 →</small>Attention, part by part</a></nav></article></div>
+<footer>Part of <a href="https://github.com/lossofgenerality/monoid-algebra-nets">lossofgenerality/monoid-algebra-nets</a>. Python: <a href="https://github.com/lossofgenerality/monoid-algebra-nets/blob/main/python/units/unit2_symbolic_data.py">unit2_symbolic_data.py</a>.<br>© Computational Classnotes · CC BY-NC-SA 4.0</footer>
+<script>
+document.querySelectorAll('.view button').forEach(function(b){b.addEventListener('click',function(){
+ document.body.classList.remove('only-wl','only-py'); if(b.dataset.v)document.body.classList.add(b.dataset.v);
+ document.querySelectorAll('.view button').forEach(function(x){x.classList.toggle('on',x===b)})})});
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.parentNode.querySelector('pre').innerText; navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';
+ setTimeout(function(){b.textContent='Copy'},1200)})})});
+</script><script>
+(function(){var links=[].slice.call(document.querySelectorAll('.side a[href^="#"]'));
+var map=links.map(function(a){return [a,document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))]}).filter(function(p){return p[1]});
+function f(){var y=window.scrollY+80,cur=null;map.forEach(function(p){if(p[1].getBoundingClientRect().top+window.scrollY<=y)cur=p[0]});
+links.forEach(function(a){a.classList.toggle('on',a===cur)})}
+window.addEventListener('scroll',f,{passive:true});f()})();
+</script>
+</body></html>

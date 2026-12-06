@@ -102,8 +102,8 @@ Differentiation lengthens expressions. So in BWD data the problem is usually lon
 
 | Method | Pairs | Mean problem length | Mean solution length |
 |---|---|---|---|
-| FWD | 30 | 7.07 | 12.7 |
-| BWD | 60 | 8.33 | 7.13 |
+| FWD | 30 | 6.57 | 12.3 |
+| BWD | 60 | 8.85 | 6.78 |
 
 **Checked (notebook §6):** every FWD and BWD pair is correct, by differentiation, and BWD problems are longer than their solutions on average (True, True, True). Three rounds of IBP over the BWD pairs of x, x², x³, sin x, cos x and eˣ found 9 new pairs, all correct, without calling `Integrate`. Among them is ±x³ sin x, whose integral, −x³ cos x + 3x² sin x + 6x cos x − 6 sin x, is the paper’s example of a solution that random generation would almost never produce.
 
